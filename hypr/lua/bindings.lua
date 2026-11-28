@@ -14,6 +14,61 @@ local function apply_allfloat(window, workspace)
 	}))
 end
 
+-- Windows / GNOME style: every window gets the same default size and they are
+-- spread in a cascade over the whole usable screen, so a piece of each stays
+-- visible (title bar + left edge). The active window ends on top, focused.
+local function cascade_windows(windows)
+	local monitor = hl.get_active_monitor()
+	if not monitor or not monitor.scale or monitor.scale <= 0 or #windows == 0 then
+		return
+	end
+	local width, height = monitor.width, monitor.height
+	if monitor.transform % 2 == 1 then
+		width, height = height, width
+	end
+	local r = monitor.reserved
+	local margin = 16
+	local left = monitor.x + r.left + margin
+	local top = monitor.y + r.top + margin
+	width = width / monitor.scale - r.left - r.right - 2 * margin
+	height = height / monitor.scale - r.top - r.bottom - 2 * margin
+
+	local n = #windows
+	local w, h = math.floor(width * 0.62), math.floor(height * 0.68)
+	if n == 1 then
+		w, h = math.floor(width * 0.8), math.floor(height * 0.85)
+	end
+	local step_x = n > 1 and (width - w) / (n - 1) or 0
+	local step_y = n > 1 and (height - h) / (n - 1) or 0
+
+	-- Active window last so it lands on top of the pile.
+	local active = hl.get_active_window()
+	local ordered = {}
+	for _, window in ipairs(windows) do
+		if not (active and window.address == active.address) then
+			table.insert(ordered, window)
+		end
+	end
+	for _, window in ipairs(windows) do
+		if active and window.address == active.address then
+			table.insert(ordered, window)
+		end
+	end
+
+	for i, window in ipairs(ordered) do
+		local target = "address:" .. window.address
+		local x = math.floor(left + (i - 1) * step_x)
+		local y = math.floor(top + (i - 1) * step_y)
+		if n == 1 then
+			x, y = math.floor(left + (width - w) / 2), math.floor(top + (height - h) / 2)
+		end
+		hl.dispatch(hl.dsp.window.resize({ window = target, x = w, y = h }))
+		hl.dispatch(hl.dsp.window.move({ window = target, x = x, y = y }))
+		hl.dispatch(hl.dsp.window.alter_zorder({ window = target, mode = "top" }))
+	end
+	hl.dispatch(hl.dsp.focus({ window = "address:" .. ordered[#ordered].address }))
+end
+
 local function toggle_allfloat()
 	local workspace = hl.get_active_workspace()
 	if not workspace then
@@ -31,7 +86,11 @@ local function toggle_allfloat()
 	for _, window in ipairs(windows) do
 		apply_allfloat(window, workspace)
 	end
+	if target then
+		cascade_windows(windows)
+	end
 end
+_G.allfloat_toggle = toggle_allfloat -- for testing: hyprctl eval 'allfloat_toggle()'
 
 hl.on("window.open", function(window)
 	if window.workspace then
