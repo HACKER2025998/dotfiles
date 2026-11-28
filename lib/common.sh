@@ -74,7 +74,7 @@ PACKAGES_LOOK=(
 PACKAGES_TOOLS=(
   kitty dolphin grim slurp swappy wl-clipboard cliphist brightnessctl playerctl
   pamixer libpulse wireplumber network-manager-applet bluez bluez-utils blueman
-  pavucontrol jq libnotify imagemagick libvips libqalculate lm_sensors curl
+  pavucontrol jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils
 )
 PACKAGES_APPS=(neovim tmux yazi cava git ripgrep fd unzip starship lsd go upower)
 PACKAGES_ZSH=(zsh zoxide fzf lsd)

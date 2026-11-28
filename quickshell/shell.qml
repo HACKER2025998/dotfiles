@@ -95,6 +95,30 @@ ShellRoot {
         walMuted: root.walColor8
     }
 
+    SysInfoPanel {
+        walForeground: root.walForeground
+        walAccent: root.walColor5
+        walMuted: root.walColor8
+    }
+
+    Variants {
+        id: edgePanels
+        model: Quickshell.screens
+        delegate: EdgeSysPanel {}
+    }
+
+    // Right-edge stats without the pointer: qs ipc call sysedge toggle
+    IpcHandler {
+        target: "sysedge"
+        function toggle(): void {
+            var focused = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+            for (var i = 0; i < edgePanels.instances.length; i++) {
+                var p = edgePanels.instances[i]
+                if (p.screen && p.screen.name === focused) p.toggle()
+            }
+        }
+    }
+
     AppLauncher {
         walForeground: root.walForeground
         walAccent: root.walColor5

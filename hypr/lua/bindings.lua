@@ -215,6 +215,7 @@ hl.bind("SUPER + CTRL + B", hl.dsp.exec_cmd("zen-browser"), { description = "App
 hl.bind("SUPER + ALT + C", hl.dsp.exec_cmd("hyprpicker -a"), { description = "Apps: Color picker" })
 hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("qs ipc call monitors toggle"), { description = "Panels: Projection (clone / extend / external only)" })
 hl.bind("SUPER + SHIFT + I", hl.dsp.exec_cmd("qs ipc call install toggle"), { description = "Panels: Install / remove packages" })
+hl.bind("SUPER + I", hl.dsp.exec_cmd("qs ipc call sysinfo toggle"), { description = "Panels: System dashboard (IP, CPU, RAM, disks, screens)" })
 hl.bind("SUPER + SHIFT + O", hl.dsp.exec_cmd("$HOME/.config/hypr/UserScripts/ZshChangeTheme.sh"), { description = "Apps: Change zsh theme" })
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("$HOME/.config/hypr/UserScripts/WallpaperEffects.sh"), { description = "Appearance: Wallpaper effects" })
 -- SUPER + SHIFT + C: float the active window at 80% of the usable screen (10% margin all

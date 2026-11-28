@@ -29,6 +29,34 @@ Starship prompt.
 | ![Island: calendar](./screenshots/island-calendar.png) | ![Dolphin with WhiteSur icons](./screenshots/dolphin.png) |
 | The island: calendar | Dolphin with the WhiteSur (Apple-style) icons |
 
+### System dashboard and live stats
+
+![System dashboard](./screenshots/sysinfo.png)
+
+`Super+I` opens the system dashboard in the middle of the screen: user and
+host, distro, kernel, uptime and package count, then six cards. **Processor**:
+model, generation and codename (read from the CPU name, e.g. "12th gen · Alder
+Lake"), cores and threads, clock, temperature, live load. **Memory**: RAM and
+swap rings. **Machine**: brand and model, board, BIOS, GPU, battery and its
+health. **Storage**: the disk model and how full each partition is.
+**Display**: resolution, refresh rate, scale, size in inches, aspect and pixel
+density for every screen. **Network**: Wi-Fi name, local IP, gateway, DNS,
+interface, MAC and live throughput. `Esc`, `I` or a click outside closes it.
+
+<img src="./screenshots/edge.png" alt="Live stats from the right edge" align="right" width="260">
+
+Push the pointer against the **right edge of the screen** and a live stats
+card slides out, the same way the island opens from the top: CPU load with a
+graph, clock, temperature and load average, one bar per CPU thread, memory
+used and cached, swap (zram and swap file separately) and network
+throughput. Move the pointer away and it slides back. It stays out of the way
+in fullscreen and can also be opened with `qs ipc call sysedge toggle`.
+
+Both panels only read stats while they are open (once a second), and nothing
+they show leaves the machine.
+
+<br clear="right">
+
 ### The bar
 
 ![The whole bar](./screenshots/bar.png)
@@ -57,7 +85,7 @@ spinner for Claude, blue for Codex.
 | Part | Where | What it does |
 |---|---|---|
 | Hyprland | `hypr/lua/` | Configuration in Lua: master layout, window rules, keybinds whose descriptions feed the cheat sheet |
-| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet |
+| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`) and live stats on the right edge |
 | Latto bar | `quickshell/latto/` | Top bar with the dynamic island: media, agent activity, notifications, stats, timers, clipboard, calendar, quick controls |
 | Theme system | `themes/` | Seven themes that recolor Quickshell, the bar, Dolphin and Qt apps (Kvantum, qt6ct) |
 | Terminal | `kitty/`, `.zshrc`, `starship/` | kitty with vivid colors on black, zsh with oh-my-zsh, a Starship prompt |
@@ -82,6 +110,8 @@ always up to date. The ones used most:
 | `Super+V` | Clipboard history |
 | `Super+M` | Emoji picker |
 | `Alt+Space` | Web search |
+| `Super+I` | System dashboard: IP, user, host, CPU, RAM, swap, disks, screens, battery |
+| Right screen edge | Live CPU, RAM and swap stats (push the pointer against the edge) |
 | `Super+Shift+I` | Install or remove packages (pacman and AUR) |
 | `Super+Shift+P` | Projection: clone, extend, or external screen only |
 | `Super+F1` | Keybind cheat sheet |
