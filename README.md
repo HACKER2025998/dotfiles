@@ -1,0 +1,274 @@
+# Hyprland dotfiles
+
+A keyboard-first Hyprland desktop on Arch Linux, with a minimal black top bar
+and a dynamic island in the middle that shows what your coding agents (Claude
+Code, Codex) are doing right now. Every panel is written in
+[Quickshell](https://quickshell.org): app launcher, wallpaper picker, theme
+picker, clipboard, emoji picker, keybind cheat sheet, monitor layout and a
+package installer, all in one dark glass style.
+
+Built on top of [Fadilix's dotfiles](https://github.com/Fadilix/dotfiles)
+(itself grown from [JaKooLit's](https://github.com/JaKooLit) configuration),
+with my own additions: an iOS 27 battery, Claude and Codex on the bar, live
+agent activity, Apple-style icons, GNOME-like floating workspaces for network
+labs (Cisco Packet Tracer, GNS3), a window "center with margin" toggle and a
+Starship prompt.
+
+![Desktop: btop, Neovim and fastfetch in floating kitty windows](./screenshots/desktop.png)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![App launcher](./screenshots/launcher.png) | ![Wallpaper picker](./screenshots/wallpapers.png) |
+| App launcher (`Super+D`) | Wallpaper picker (`Super+W`) |
+| ![Theme picker](./screenshots/themes.png) | ![Keybind cheat sheet](./screenshots/keybinds.png) |
+| Theme picker (`Super+Shift+T`) | Keybind cheat sheet (`Super+F1`) |
+| ![Island: system stats](./screenshots/island-stats.png) | ![Island: quick controls](./screenshots/island-controls.png) |
+| The island: CPU, memory, network and disk | The island: quick controls, battery, network, volume, brightness |
+| ![Island: calendar](./screenshots/island-calendar.png) | ![Dolphin with WhiteSur icons](./screenshots/dolphin.png) |
+| The island: calendar | Dolphin with the WhiteSur (Apple-style) icons |
+
+### The bar
+
+![The whole bar](./screenshots/bar.png)
+
+Left to right: workspaces, keep-awake, the agent chip (how many agent sessions
+are running), the island, then Claude, Codex, notifications, Wi-Fi, Bluetooth,
+volume, battery and the clock.
+
+![Agent activity in the island](./screenshots/bar-island.png)
+
+The island shows the agent that is working, in which project, what it is doing
+("Thinking", "Running a command", "Editing main.rs") and for how long. Orange
+spinner for Claude, blue for Codex.
+
+![Claude, Codex and the iOS 27 battery](./screenshots/bar-right.png)
+
+- **Claude and Codex**: their logos, dimmed when no session is running. Hover
+  for the number of sessions running and started today; click to open a new
+  session in kitty.
+- **Battery**: the iOS 27 "percentage on" battery. The number is cut out of a
+  solid pill that fills with the charge; green while plugged in, red at 20% and
+  below. Hover for the time left.
+
+## What is included
+
+| Part | Where | What it does |
+|---|---|---|
+| Hyprland | `hypr/lua/` | Configuration in Lua: master layout, window rules, keybinds whose descriptions feed the cheat sheet |
+| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet |
+| Latto bar | `quickshell/latto/` | Top bar with the dynamic island: media, agent activity, notifications, stats, timers, clipboard, calendar, quick controls |
+| Theme system | `themes/` | Seven themes that recolor Quickshell, the bar, Dolphin and Qt apps (Kvantum, qt6ct) |
+| Terminal | `kitty/`, `.zshrc`, `starship/` | kitty with vivid colors on black, zsh with oh-my-zsh, a Starship prompt |
+| Editors and tools | `nvim/`, `tmux/`, `yazi/`, `cava/` | LazyVim, tmux, the yazi file manager, the cava visualizer |
+| Look | `gtk/`, `qt6ct/` | WhiteSur-dark icons, Bibata Modern Ice cursor, GTK and Qt settings |
+| Lock and idle | `hypr/hyprlock.conf`, `hypr/hypridle.conf` | The lock screen shows your current wallpaper, slightly dimmed |
+| Agents | `setup-agents.sh` | Connects Claude Code and Codex to the bar |
+
+## Keybinds
+
+`Super+F1` opens a searchable cheat sheet built from the live binds, so it is
+always up to date. The ones used most:
+
+### Panels
+
+| Keys | Action |
+|---|---|
+| `Super+D` | App launcher. Type `>` to run a command, `=` to calculate, `?` to search the web |
+| `Super+W` | Wallpaper picker |
+| `Ctrl+Alt+W` | Random wallpaper |
+| `Super+Shift+T` | Theme picker |
+| `Super+V` | Clipboard history |
+| `Super+M` | Emoji picker |
+| `Alt+Space` | Web search |
+| `Super+Shift+I` | Install or remove packages (pacman and AUR) |
+| `Super+Shift+P` | Projection: clone, extend, or external screen only |
+| `Super+F1` | Keybind cheat sheet |
+| `Ctrl+Alt+P` | Power menu |
+
+### Windows
+
+| Keys | Action |
+|---|---|
+| `Super+Shift+C` | Float the window at 80% of the screen with a wide margin, centered. Press again to put it back exactly as it was |
+| `Super+Shift+F` | Toggle floating for one window |
+| `Super+Alt+F` | Float every window of the workspace (and back) |
+| `Super+F` | Fullscreen |
+| `Super+Q` | Close |
+| `Super+S` | Move the focused window to the big slot |
+| `Super+$` / `Super+^` | Rotate the tiled windows forward / back (the keys next to Enter, AZERTY or QWERTY) |
+| `Super+Shift+Space` / `Super+Ctrl+Space` | Move the big slot: left, top, right, bottom, center |
+| `Super+Arrows` | Focus; add `Ctrl` to move, `Shift` to resize |
+| `Super` + left / right drag | Move / resize with the mouse |
+
+### Apps
+
+| Keys | Action |
+|---|---|
+| `Super+Return` | Terminal |
+| `Super+B`, `Super+C`, `Super+E`, `Super+O`, `Super+K` | Browser, VS Code, Dolphin, Obsidian, tiled terminal: jump to the open window or start one. Add `Ctrl` for a new window |
+| `Super+T` | Neovim in tmux |
+| `Super+Alt+C` | Color picker |
+
+### System
+
+| Keys | Action |
+|---|---|
+| `Super+Space` | Switch the keyboard between French and English |
+| `Super+Ctrl+L` | Lock the screen |
+| `Super+Shift+S` | Screenshot of an area, then edit it |
+| `Super+Alt+N` | Do not disturb |
+| `Super+1…0` | Go to workspace 1 to 10; add `Shift` to take the window along |
+
+## Workspaces 6 and 7 float, like GNOME
+
+Every window opened on workspace 6 or 7 floats, so lab tools like Cisco
+Packet Tracer and GNS3 keep their own size and can overlap freely. Device
+windows (Router0, PC0, CLI, Config) and dialogs from Packet Tracer and GNS3
+float centered on every workspace, so they never squash the topology.
+
+`Super+Alt+F` switches a floating workspace back to tiling until the next login.
+To change which workspaces float, edit the first lines of
+`hypr/lua/bindings.lua`:
+
+```lua
+local allfloat_by_workspace = { [6] = true, [7] = true }
+```
+
+## Themes
+
+Open the picker with `Super+Shift+T`, or use the `theme` command:
+
+```sh
+theme list            # the current theme is marked with *
+theme set nord        # glass, catppuccin-mocha, gruvbox, nord, rose-pine, tokyo-night, wallpaper
+```
+
+- Quickshell and the bar change color at once. Open Dolphin windows close and
+  reopen in place, because Qt apps only read their colors at startup.
+- `wallpaper` takes its colors from the current wallpaper and follows it.
+- Fonts, kitty and Neovim keep their own colors.
+- Each theme is a small JSON file in `themes/themes/`. Copy one to make your own.
+
+## Wallpapers
+
+Put your wallpapers in `~/Pictures/Wallpapers` (PNG, JPG, WebP or GIF).
+`Super+W` shows them as a grid you can filter by name; thumbnails are made
+once and cached. The lock screen uses the wallpaper on screen when you lock.
+
+## Prompt
+
+[Starship](https://starship.rs) with a short, git-focused setup
+(`starship/starship.toml`):
+
+```
+dotfiles  main ✚2 ●1 ?3 ⇡1  took 3s
+❯
+```
+
+`✚` staged, `●` modified, `?` untracked, `✖` deleted, `⇡` commits to push,
+`⇣` commits to pull, `✓` clean. It also shows the Python, Node, Rust or Go
+version in a project, and how long slow commands took. The arrow turns red
+when the last command failed.
+
+## Agent activity (Claude Code and Codex)
+
+```sh
+./setup-agents.sh
+```
+
+- **Claude Code**: installs small hook scripts in `~/.claude/hooks` and
+  registers them in `~/.claude/settings.json`, keeping your other settings and
+  hooks. Running sessions pick them up after `/hooks` or a restart.
+- **Codex**: builds the `latto-agent` helper (needs Go), adds a `notify` line
+  to `~/.codex/config.toml` and writes `~/.codex/hooks.json`. Then open Codex,
+  run `/hooks` and trust the Latto commands once.
+
+You also get a notification on the island when an agent needs your input or
+finishes, unless you are already looking at its terminal.
+`./setup-agents.sh --remove` takes everything out again. Every file it changes
+is backed up next to itself first.
+
+## Installation
+
+For Arch Linux. The installer brings in the packages this desktop needs and
+nothing else: Hyprland, Quickshell, the Qt theming tools, the WhiteSur icons and
+Bibata cursor, fonts, the tools the keybinds call, and kitty, Neovim, tmux,
+yazi, cava and Starship. It installs yay first if you don't have it.
+
+```bash
+git clone https://github.com/HACKER2025998/dotfiles
+cd dotfiles
+./install.sh --dry-run   # see what it would do
+./install.sh
+./setup-agents.sh        # optional: Claude Code and Codex on the bar
+```
+
+Before it copies anything, `install.sh` backs up every file it is about to
+replace to `~/.dotfiles-backups`. The first backup is kept as your original
+setup, so installing again never overwrites it. It also writes down which
+packages it installed that you did not already have.
+
+Two extras are off by default and offered during the install:
+
+- `--with-zsh` installs the `.zshrc` with oh-my-zsh, its autosuggestion and
+  syntax highlighting plugins, zoxide and fzf
+- `--with-kde-portal` uses KDE file dialogs in every app (about 50 KDE packages)
+
+After installing, log out and back in so Hyprland starts with the new
+environment (cursor, Qt theme, the bar).
+
+### Make it yours
+
+- **Screen**: `hypr/lua/monitors.lua` uses the screen's preferred mode at scale
+  1. `Super+Shift+P` sets up a second screen.
+- **Keyboard**: the layouts are in `hypr/lua/settings.lua`.
+- **Wallpapers**: `~/Pictures/Wallpapers`.
+
+### Going back
+
+```bash
+./restore.sh
+```
+
+This puts back the configs you had before the first install, and removes the
+ones that did not exist then. It then offers to uninstall the packages the
+install added. Packages you already had are never touched. Your current configs
+are backed up first, so a restore can be undone too.
+
+```bash
+./backup.sh               # back up your current configs
+./backup.sh --list        # list the backups
+./restore.sh --list       # restore any backup, not only the original
+```
+
+### Keeping the repo up to date
+
+`./fetch_latest_config.sh` copies your live configs back into the repository.
+It skips machine-specific files such as the monitor profile, usage counters and
+the current theme.
+
+## Troubleshooting
+
+- **A panel does not open**: `qs log -p ~/.config/quickshell`. Quickshell keeps
+  the last working configuration running when a file has an error.
+- **The bar is missing**: `latto restart`, then `latto logs`.
+- **Agents don't show on the island**: run `./setup-agents.sh` again; for
+  Codex, check that the Latto hooks are trusted in `/hooks`.
+- **Dolphin keeps its old colors**: close it and open it again.
+- **Scripts do nothing**: make sure they are executable with `chmod +x`.
+- **Quickshell warns about a Qt version mismatch**: rebuild or update the
+  `quickshell` package after a Qt update.
+
+## Credits
+
+- [Fadilix](https://github.com/Fadilix/dotfiles), for the dotfiles, the
+  Quickshell panels and the latto bar this setup is built on.
+- [JaKooLit](https://github.com/JaKooLit), for the original Hyprland
+  configuration.
+- [vinceliuice](https://github.com/vinceliuice/WhiteSur-icon-theme) for the
+  WhiteSur icons, [ful1e5](https://github.com/ful1e5/Bibata_Cursor) for the
+  Bibata cursor.
+- The Hyprland, Quickshell and Starship projects.
+- Catppuccin, Gruvbox, Nord, Rose Pine and Tokyo Night, for their palettes.
