@@ -57,6 +57,29 @@ they show leaves the machine.
 
 <br clear="right">
 
+### Workspace overview
+
+`Super+Shift+A` shows every workspace side by side, with a live picture of
+each window where it really sits, plus a **+** tile for a new workspace.
+
+- **Click a window** to go to it (its workspace comes with it), or **click a
+  workspace** to go there.
+- **Drag a window onto another workspace** to move it there (onto **+** to
+  start a new one). You stay in the overview, so you can sort several.
+- **Type** to find an open app by name or title: matching windows light up,
+  the rest fade, and `Enter` goes to the most recently used match.
+- Arrows pick a workspace, `1`-`9` jump straight to one, `Esc` closes.
+
+It can also be opened with `qs ipc call overview toggle`.
+
+### Move a window to another workspace with the mouse
+
+Hold `Super`, grab a window with the left button and push it against the
+**right edge** of the screen: after a short pause (about 0.35 s) the window
+goes to the next workspace and the view follows it, the window still under
+the pointer. Stay against the edge to keep going. The **left edge** does the
+same towards the previous workspace (down to workspace 1).
+
 ### The bar
 
 ![The whole bar](./screenshots/bar.png)
@@ -85,7 +108,7 @@ spinner for Claude, blue for Codex.
 | Part | Where | What it does |
 |---|---|---|
 | Hyprland | `hypr/lua/` | Configuration in Lua: master layout, window rules, keybinds whose descriptions feed the cheat sheet |
-| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`) and live stats on the right edge |
+| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`), workspace overview (`Super+Shift+A`) and live stats on the right edge |
 | Latto bar | `quickshell/latto/` | Top bar with the dynamic island: media, agent activity, notifications, stats, timers, clipboard, calendar, quick controls |
 | Theme system | `themes/` | Seven themes that recolor Quickshell, the bar, Dolphin and Qt apps (Kvantum, qt6ct) |
 | Terminal | `kitty/`, `.zshrc`, `starship/` | kitty with vivid colors on black, zsh with oh-my-zsh, a Starship prompt |
@@ -114,6 +137,7 @@ always up to date. The ones used most:
 | Right screen edge | Live CPU, RAM and swap stats (push the pointer against the edge) |
 | `Super+Shift+I` | Install or remove packages (pacman and AUR) |
 | `Super+Shift+P` | Projection: clone, extend, or external screen only |
+| `Super+Shift+A` | Overview of every workspace and window: click to go, drag a window onto a workspace to move it, type to find an app |
 | `Super+F1` | Keybind cheat sheet |
 | `Ctrl+Alt+P` | Power menu |
 
@@ -123,7 +147,7 @@ always up to date. The ones used most:
 |---|---|
 | `Super+Shift+C` | Float the window at 80% of the screen with a wide margin, centered. Press again to put it back exactly as it was |
 | `Super+Shift+F` | Toggle floating for one window |
-| `Super+Alt+F` | Float every window of the workspace (and back) |
+| `Super+Alt+F` | Float every window of the workspace in a cascade, all the same size. New windows opened there join the cascade. Press again to go back to tiling |
 | `Super+F` | Fullscreen |
 | `Super+Q` | Close |
 | `Super+S` | Move the focused window to the big slot |
@@ -131,6 +155,7 @@ always up to date. The ones used most:
 | `Super+Shift+Space` / `Super+Ctrl+Space` | Move the big slot: left, top, right, bottom, center |
 | `Super+Arrows` | Focus; add `Ctrl` to move, `Shift` to resize |
 | `Super` + left / right drag | Move / resize with the mouse |
+| `Super` + drag against the left / right screen edge | Send the window to the previous / next workspace, the view follows |
 
 ### Apps
 
@@ -165,6 +190,21 @@ To change which workspaces float, edit the first lines of
 ```lua
 local allfloat_by_workspace = { [6] = true, [7] = true }
 ```
+
+### Cascade on any workspace
+
+On any other workspace, `Super+Alt+F` floats every window and spreads them in
+a cascade: same size (62% x 68% of the screen, 80% for a lone window), from
+top left to bottom right so the top and left edge of each stays visible, the
+active one on top. Floating windows get square corners and a thin border.
+
+The workspace then **stays in cascade mode**: every new window opened on it,
+even another instance of an app already there (a router or PC console from
+GNS3, a second terminal), floats, gets the same size and joins the pile on
+top. Other workspaces are not affected. Dialogs and pop-ups that open
+floating anyway keep their own size. Press `Super+Alt+F` again to tile
+everything back; new windows then open normally. A Hyprland config reload
+forgets which workspaces were in cascade mode.
 
 ## Themes
 

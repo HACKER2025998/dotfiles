@@ -101,6 +101,9 @@ ShellRoot {
         walMuted: root.walColor8
     }
 
+    // SUPER+SHIFT+A: every workspace and window; qs ipc call overview toggle
+    OverviewPanel {}
+
     Variants {
         id: edgePanels
         model: Quickshell.screens

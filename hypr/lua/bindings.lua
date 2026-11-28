@@ -2,6 +2,11 @@
 -- Workspaces 6 and 7 (Packet Tracer / GNS3) always float, like GNOME.
 -- SUPER + ALT + F still toggles them back to tiling for the session.
 local allfloat_by_workspace = { [6] = true, [7] = true }
+-- Workspaces where SUPER + ALT + F turned the cascade on: every new window opened
+-- there floats too and the pile is re-spread with it on top. Only those workspaces.
+local cascade_by_workspace = {}
+-- Windows that opened already floating (dialogs, pop-ups): never resized by the cascade.
+local popup_windows = {}
 
 local function apply_allfloat(window, workspace)
 	local target = allfloat_by_workspace[workspace.id]
@@ -17,7 +22,7 @@ end
 -- Windows / GNOME style: every window gets the same default size and they are
 -- spread in a cascade over the whole usable screen, so a piece of each stays
 -- visible (title bar + left edge). The active window ends on top, focused.
-local function cascade_windows(windows)
+local function cascade_windows(windows, top_address)
 	local monitor = hl.get_active_monitor()
 	if not monitor or not monitor.scale or monitor.scale <= 0 or #windows == 0 then
 		return
@@ -41,16 +46,19 @@ local function cascade_windows(windows)
 	local step_x = n > 1 and (width - w) / (n - 1) or 0
 	local step_y = n > 1 and (height - h) / (n - 1) or 0
 
-	-- Active window last so it lands on top of the pile.
-	local active = hl.get_active_window()
+	-- Active (or given) window last so it lands on top of the pile.
+	if not top_address then
+		local active = hl.get_active_window()
+		top_address = active and active.address
+	end
 	local ordered = {}
 	for _, window in ipairs(windows) do
-		if not (active and window.address == active.address) then
+		if window.address ~= top_address then
 			table.insert(ordered, window)
 		end
 	end
 	for _, window in ipairs(windows) do
-		if active and window.address == active.address then
+		if window.address == top_address then
 			table.insert(ordered, window)
 		end
 	end
@@ -83,6 +91,7 @@ local function toggle_allfloat()
 		end
 	end
 	allfloat_by_workspace[workspace.id] = target
+	cascade_by_workspace[workspace.id] = target or nil
 	for _, window in ipairs(windows) do
 		apply_allfloat(window, workspace)
 	end
@@ -92,11 +101,50 @@ local function toggle_allfloat()
 end
 _G.allfloat_toggle = toggle_allfloat -- for testing: hyprctl eval 'allfloat_toggle()'
 
+-- A new window on a cascade workspace: float it, then re-spread the whole pile
+-- with it on top. Short delay so the app's own first size does not undo ours.
+local function recascade_with(address, workspace_id)
+	hl.timer(function()
+		local window = hl.get_window("address:" .. address)
+		if not cascade_by_workspace[workspace_id] or not window or not window.workspace
+			or window.workspace.id ~= workspace_id then
+			return
+		end
+		local active_ws = hl.get_active_workspace()
+		if not active_ws or active_ws.id ~= workspace_id then
+			return -- opened silently on a workspace we are not looking at
+		end
+		local pile = {}
+		for _, w in ipairs(hl.get_workspace_windows(workspace_id)) do
+			if not popup_windows[w.address] and not w.pinned then
+				if not w.floating then
+					hl.dispatch(hl.dsp.window.float({ window = "address:" .. w.address, action = "enable" }))
+				end
+				table.insert(pile, w)
+			end
+		end
+		cascade_windows(pile, address)
+	end, { timeout = 120, type = "oneshot" })
+end
+
 hl.on("window.open", function(window)
-	if window.workspace then
-		apply_allfloat(window, window.workspace)
+	local workspace = window.workspace
+	if not workspace then
+		return
+	end
+	if window.floating then
+		popup_windows[window.address] = true
+	end
+	apply_allfloat(window, workspace)
+	if cascade_by_workspace[workspace.id] and not popup_windows[window.address] then
+		recascade_with(window.address, workspace.id)
 	end
 end)
+
+hl.on("window.destroy", function(window)
+	popup_windows[window.address] = nil
+end)
+_G.cascade_state = function() return cascade_by_workspace end -- for testing
 
 hl.on("window.move_to_workspace", function(window, workspace)
 	if workspace then
@@ -221,6 +269,67 @@ hl.bind("SUPER + period", hl.dsp.focus({ workspace = "e+1" }), { description = "
 hl.bind("SUPER + comma", hl.dsp.focus({ workspace = "e-1" }), { description = "Workspaces: Previous used workspace" })
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Windows: Drag window" })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Windows: Resize window" })
+
+-- SUPER + drag a window against the left/right screen edge: after a short pause
+-- there the window goes to the previous/next workspace and the view follows it.
+-- Keep holding at the edge to keep going. The timer only runs during a SUPER drag.
+local edge = { timer = nil, side = 0, held = 0 }
+local EDGE_PX, EDGE_TICK, EDGE_DWELL, EDGE_REPEAT = 3, 50, 350, 750
+
+local function edge_stop()
+	if edge.timer then
+		edge.timer:set_enabled(false)
+	end
+	edge.side, edge.held = 0, 0
+end
+
+local function edge_tick()
+	if not (hl.is_key_down("Super_L") or hl.is_key_down("Super_R")) then
+		return edge_stop()
+	end
+	local c, m = hl.get_cursor_pos(), hl.get_monitor_at_cursor()
+	if not c or not m or not m.scale or m.scale <= 0 then
+		return
+	end
+	local width = (m.transform % 2 == 1 and m.height or m.width) / m.scale
+	local side = 0
+	if c.x <= m.x + EDGE_PX then
+		side = -1
+	elseif c.x >= m.x + width - 1 - EDGE_PX then
+		side = 1
+	end
+	if side ~= edge.side then
+		edge.side, edge.held = side, 0
+		return
+	end
+	if side == 0 then
+		return
+	end
+	edge.held = edge.held + EDGE_TICK
+	if edge.held < EDGE_DWELL then
+		return
+	end
+	edge.held = EDGE_DWELL - EDGE_REPEAT -- next flip after EDGE_REPEAT ms more at the edge
+	local ws, win = hl.get_active_workspace(), hl.get_active_window()
+	if not ws or not win or ws.special or (side < 0 and (ws.id or 1) <= 1) then
+		return
+	end
+	hl.dispatch(hl.dsp.window.move({
+		window = "address:" .. win.address,
+		workspace = side > 0 and "r+1" or "r-1",
+		follow = true,
+	}))
+end
+
+hl.bind("SUPER + mouse:272", function()
+	edge.side, edge.held = 0, 0
+	if edge.timer then
+		edge.timer:set_enabled(true)
+	else
+		edge.timer = hl.timer(edge_tick, { timeout = EDGE_TICK, type = "repeat" })
+	end
+end, { non_consuming = true, description = "Windows: Drag to a screen edge to change workspace" })
+hl.bind("mouse:272", edge_stop, { release = true, non_consuming = true, ignore_mods = true, transparent = true })
 hl.bind("SUPER + CTRL + ALT + Right", hl.dsp.window.move({ workspace = "r+1", follow = true }), { description = "Workspaces: Move window to next workspace" })
 hl.bind("SUPER + CTRL + ALT + Left", hl.dsp.window.move({ workspace = "r-1", follow = true }), { description = "Workspaces: Move window to previous workspace" })
 hl.bind("SUPER + CTRL + n", hl.dsp.window.move({ workspace = "r+1", follow = true }), { description = "Workspaces: Move window to next workspace" })
@@ -274,6 +383,7 @@ hl.bind("SUPER + CTRL + B", hl.dsp.exec_cmd("zen-browser"), { description = "App
 hl.bind("SUPER + ALT + C", hl.dsp.exec_cmd("hyprpicker -a"), { description = "Apps: Color picker" })
 hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("qs ipc call monitors toggle"), { description = "Panels: Projection (clone / extend / external only)" })
 hl.bind("SUPER + SHIFT + I", hl.dsp.exec_cmd("qs ipc call install toggle"), { description = "Panels: Install / remove packages" })
+hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("qs ipc call overview toggle"), { description = "Panels: Overview of workspaces and windows (click, search, drag to move)" })
 hl.bind("SUPER + I", hl.dsp.exec_cmd("qs ipc call sysinfo toggle"), { description = "Panels: System dashboard (IP, CPU, RAM, disks, screens)" })
 hl.bind("SUPER + SHIFT + O", hl.dsp.exec_cmd("$HOME/.config/hypr/UserScripts/ZshChangeTheme.sh"), { description = "Apps: Change zsh theme" })
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("$HOME/.config/hypr/UserScripts/WallpaperEffects.sh"), { description = "Appearance: Wallpaper effects" })
