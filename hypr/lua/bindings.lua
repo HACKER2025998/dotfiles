@@ -154,10 +154,8 @@ _G.cascade_state = function() return cascade_by_workspace end -- for testing
 hl.on("window.move_to_workspace", function(window, workspace)
 	if workspace then
 		apply_allfloat(window, workspace)
-		-- Leaving the cascade: back to the normal frame.
-		if not cascade_by_workspace[workspace.id] then
-			hl.dispatch(hl.dsp.window.tag({ window = "address:" .. window.address, tag = "-cascaded" }))
-		end
+		-- The "cascaded" tag stays: a window moved to another workspace keeps its
+		-- rounded frame as long as it floats (rule "cascade-glass" needs float).
 	end
 end)
 hl.bind("CTRL + ALT + Delete", hl.dsp.exit(), { description = "Session: Exit Hyprland" })

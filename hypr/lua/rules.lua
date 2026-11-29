@@ -89,4 +89,4 @@ hl.window_rule({ name = "float-square", match = { float = true, tag = "negative:
 hl.window_rule({ name = "centered-glass", match = { tag = "centered" }, rounding = 20, border_size = 1, border_color = "rgba(ffffff1f)" })
 -- Windows spread by SUPER + ALT + F (and new ones joining the cascade): same frame.
 -- Comes after "float-square" so it wins over its square corners.
-hl.window_rule({ name = "cascade-glass", match = { tag = "cascaded" }, rounding = 20, border_size = 1, border_color = "rgba(ffffff1f)" })
+hl.window_rule({ name = "cascade-glass", match = { float = true, tag = "cascaded" }, rounding = 20, border_size = 1, border_color = "rgba(ffffff1f)" })
