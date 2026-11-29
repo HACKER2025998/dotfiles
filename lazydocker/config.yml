@@ -28,3 +28,20 @@ customCommands:
     - name: "follow logs"
       attach: true
       command: "docker logs -f --tail 200 {{ .Container.ID }}"
+    # Whole compose project (stack) of the selected container, found by its
+    # com.docker.compose.project label: no compose file needed.
+    - name: "stack: start the whole project"
+      attach: true
+      command: "sh -c 'p=\"{{ .Container.ProjectName }}\"; [ -n \"$p\" ] || { echo \"Not part of a compose project.\"; sleep 2; exit; }; docker compose -p \"$p\" start'"
+    - name: "stack: stop the whole project"
+      attach: true
+      command: "sh -c 'p=\"{{ .Container.ProjectName }}\"; [ -n \"$p\" ] || { echo \"Not part of a compose project.\"; sleep 2; exit; }; docker compose -p \"$p\" stop'"
+    - name: "stack: restart the whole project"
+      attach: true
+      command: "sh -c 'p=\"{{ .Container.ProjectName }}\"; [ -n \"$p\" ] || { echo \"Not part of a compose project.\"; sleep 2; exit; }; docker compose -p \"$p\" restart'"
+    - name: "stack: remove the whole project (containers + networks, volumes kept)"
+      attach: true
+      command: "sh -c 'p=\"{{ .Container.ProjectName }}\"; [ -n \"$p\" ] || { echo \"Not part of a compose project.\"; sleep 2; exit; }; printf \"Remove every container of %s? [y/N] \" \"$p\"; read a; [ \"$a\" = y ] && docker compose -p \"$p\" down'"
+    - name: "stack: list its containers"
+      attach: true
+      command: "sh -c 'p=\"{{ .Container.ProjectName }}\"; docker ps -a --filter label=com.docker.compose.project=$p --format \"table {{\"{{\"}}.Names{{\"}}\"}}      {{\"{{\"}}.Status{{\"}}\"}}\"; echo; printf \"Enter to go back \"; read _'"

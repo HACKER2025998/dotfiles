@@ -136,6 +136,11 @@ Portainer-like manager in the terminal:
   environment, processes (`Top`) and the full config: ports, mounts, networks.
 - **Images, volumes and networks**, with where each volume lives on disk, and
   bulk clean-ups (`b`).
+- **Whole compose projects (stacks)**: on any container of a project, `c`
+  opens the custom commands: start, stop or restart the whole project, remove
+  it (containers and networks, after a confirmation; volumes are kept), or
+  list its containers. They use the project's label, so no compose file is
+  needed.
 - `?` lists every action of the panel you are in.
 
 It always starts outside any compose folder, so every project shows up. The
