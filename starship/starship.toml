@@ -61,6 +61,9 @@ error_symbol = "[❯](bold red)"
 
 [python]
 format = '[${symbol}${version}( \($virtualenv\))]($style) '
+# Only in real Python projects or a virtualenv, not because a lone .py file
+# sits in the folder (e.g. a script in ~).
+detect_extensions = []
 symbol = " "
 
 [nodejs]

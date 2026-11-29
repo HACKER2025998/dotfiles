@@ -80,4 +80,8 @@ hl.window_rule({ name = "gns3-dialogs", match = { class = "(?i).*gns3.*", title 
 
 -- GNOME / Windows look for floating windows (SUPER + ALT + F, workspaces 6 & 7):
 -- square corners and a thin border so overlapping windows stay distinct.
-hl.window_rule({ name = "float-square", match = { float = true }, rounding = 0, border_size = 1 })
+hl.window_rule({ name = "float-square", match = { float = true, tag = "negative:centered" }, rounding = 0, border_size = 1 })
+
+-- Window centered with SUPER + SHIFT + C: same frame as the Quickshell panels
+-- (SUPER + F1): rounded corners and a thin, faint white border.
+hl.window_rule({ name = "centered-glass", match = { tag = "centered" }, rounding = 20, border_size = 1, border_color = "rgba(ffffff1f)" })

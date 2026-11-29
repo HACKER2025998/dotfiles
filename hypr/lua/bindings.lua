@@ -398,7 +398,7 @@ hl.on("window.destroy", function(window)
 	end
 end)
 
-hl.bind("SUPER + SHIFT + C", function()
+local function center_toggle()
 	local window = hl.get_active_window()
 	if not window then
 		return
@@ -408,6 +408,7 @@ hl.bind("SUPER + SHIFT + C", function()
 
 	if saved and window.floating then
 		centered_saved[window.address] = nil
+		hl.dispatch(hl.dsp.window.tag({ window = target, tag = "-centered" }))
 		if not saved.floating then
 			hl.dispatch(hl.dsp.window.float({ window = target, action = "disable" }))
 		else
@@ -439,7 +440,11 @@ hl.bind("SUPER + SHIFT + C", function()
 	end
 	hl.dispatch(hl.dsp.window.resize({ window = target, x = math.floor(width * 0.8), y = math.floor(height * 0.8) }))
 	hl.dispatch(hl.dsp.window.center({ window = target }))
-end, { description = "Windows: Center with a wide margin (press again to restore)" })
+	-- Panel-style frame (rule "centered-glass" in rules.lua).
+	hl.dispatch(hl.dsp.window.tag({ window = target, tag = "+centered" }))
+end
+_G.center_toggle = center_toggle -- for testing: hyprctl eval 'center_toggle()'
+hl.bind("SUPER + SHIFT + C", center_toggle, { description = "Windows: Center with a wide margin (press again to restore)" })
 hl.bind("SUPER + C", focus_or_launch({ "code", "code-oss", "com.microsoft.vscode" }, "code"), { description = "Apps: VS Code (focus or open)" })
 hl.bind("SUPER + CTRL + C", hl.dsp.exec_cmd("code"), { description = "Apps: New VS Code window" })
 hl.bind("ALT + R", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ToggleBlueLight.sh"), { description = "System: Toggle blue light filter" })

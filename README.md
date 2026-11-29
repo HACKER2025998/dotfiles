@@ -145,7 +145,7 @@ always up to date. The ones used most:
 
 | Keys | Action |
 |---|---|
-| `Super+Shift+C` | Float the window at 80% of the screen with a wide margin, centered. Press again to put it back exactly as it was |
+| `Super+Shift+C` | Float the window at 80% of the screen with a wide margin, centered. It gets the same frame as the Quickshell panels (rounded corners, thin faint white border). Press again to put it back exactly as it was |
 | `Super+Shift+F` | Toggle floating for one window |
 | `Super+Alt+F` | Float every window of the workspace in a cascade, all the same size. New windows opened there join the cascade. Press again to go back to tiling |
 | `Super+F` | Fullscreen |
@@ -239,7 +239,8 @@ dotfiles  main ✚2 ●1 ?3 ⇡1  took 3s
 
 `✚` staged, `●` modified, `?` untracked, `✖` deleted, `⇡` commits to push,
 `⇣` commits to pull, `✓` clean. It also shows the Python, Node, Rust or Go
-version in a project, and how long slow commands took. The arrow turns red
+version in a real project (not for a lone `.py` file in a folder), and how
+long slow commands took. The arrow turns red
 when the last command failed.
 
 ## Agent activity (Claude Code and Codex)
