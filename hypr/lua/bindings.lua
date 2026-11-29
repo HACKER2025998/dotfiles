@@ -12,9 +12,17 @@ local cascade_by_workspace = { [5] = true, [6] = true }
 -- Windows that opened already floating (dialogs, pop-ups): never resized by the cascade.
 local popup_windows = {}
 
+-- pyprland scratchpads (SUPER + A dropdown terminal, class "main-dropterm"):
+-- pypr moves them in and out of the current workspace on every toggle, so the
+-- auto-float / cascade code must never touch them (it used to tile them).
+local function is_scratchpad(window)
+	local class = string.lower((window and window.class) or "")
+	return class:match("dropterm$") ~= nil
+end
+
 local function apply_allfloat(window, workspace)
 	local target = allfloat_by_workspace[workspace.id]
-	if target == nil or window.floating == target then
+	if is_scratchpad(window) or target == nil or window.floating == target then
 		return
 	end
 	hl.dispatch(hl.dsp.window.float({
@@ -89,7 +97,12 @@ local function toggle_allfloat()
 	if not workspace then
 		return
 	end
-	local windows = hl.get_workspace_windows(workspace)
+	local windows = {}
+	for _, window in ipairs(hl.get_workspace_windows(workspace)) do
+		if not is_scratchpad(window) then
+			table.insert(windows, window)
+		end
+	end
 	local target = false
 	for _, window in ipairs(windows) do
 		if not window.floating then
@@ -126,7 +139,7 @@ local function recascade_with(address, workspace_id)
 		end
 		local pile = {}
 		for _, w in ipairs(hl.get_workspace_windows(workspace_id)) do
-			if not popup_windows[w.address] and not w.pinned then
+			if not popup_windows[w.address] and not w.pinned and not is_scratchpad(w) then
 				if not w.floating then
 					hl.dispatch(hl.dsp.window.float({ window = "address:" .. w.address, action = "enable" }))
 				end
@@ -139,7 +152,7 @@ end
 
 hl.on("window.open", function(window)
 	local workspace = window.workspace
-	if not workspace then
+	if not workspace or is_scratchpad(window) then
 		return
 	end
 	if window.floating then
@@ -178,7 +191,7 @@ end)
 _G.cascade_state = function() return cascade_by_workspace end -- for testing
 
 hl.on("window.move_to_workspace", function(window, workspace)
-	if workspace then
+	if workspace and not is_scratchpad(window) then
 		apply_allfloat(window, workspace)
 		-- The "cascaded" tag stays: a window moved to another workspace keeps its
 		-- rounded frame as long as it floats (rule "cascade-glass" needs float).
