@@ -257,19 +257,24 @@ always up to date. The ones used most:
 | `Super+Alt+N` | Do not disturb |
 | `Super+1…0` | Go to workspace 1 to 10; add `Shift` to take the window along |
 
-## Workspaces 6 and 7 float, like GNOME
+## Lab workspaces 5 and 6 float, like GNOME
 
-Every window opened on workspace 6 or 7 floats, so lab tools like Cisco
-Packet Tracer and GNS3 keep their own size and can overlap freely. Device
-windows (Router0, PC0, CLI, Config) and dialogs from Packet Tracer and GNS3
-float centered on every workspace, so they never squash the topology.
+Workspace 5 is for GNS3 and workspace 6 for Cisco Packet Tracer. Every window
+opened there, and every new instance of an app (a router console, a second
+terminal), floats and joins a cascade (see below) with **square corners** and
+a thin border. Device windows (Router0, PC0, CLI, Config) and dialogs from
+Packet Tracer and GNS3 float centered on every workspace, so they never
+squash the topology.
 
-`Super+Alt+F` switches a floating workspace back to tiling until the next login.
-To change which workspaces float, edit the first lines of
+`Super+Alt+F` on a lab workspace tiles everything back. Once the workspace is
+empty again (all its windows closed or moved away), it goes back to floating
+by itself. To change which workspaces are labs, edit the first lines of
 `hypr/lua/bindings.lua`:
 
 ```lua
-local allfloat_by_workspace = { [6] = true, [7] = true }
+local lab_workspaces = { [5] = true, [6] = true }
+local allfloat_by_workspace = { [5] = true, [6] = true }
+local cascade_by_workspace = { [5] = true, [6] = true }
 ```
 
 ### Cascade on any workspace
@@ -278,17 +283,18 @@ On any other workspace, `Super+Alt+F` floats every window and spreads them in
 a cascade: same size (62% x 68% of the screen, 80% for a lone window), from
 top left to bottom right so the top and left edge of each stays visible, the
 active one on top. They get the same frame as a `Super+Shift+C` centered
-window: rounded corners and a thin, faint white border (other floating
-windows keep square corners). The frame goes away when you tile them back or
-move one to another workspace.
+window: rounded corners and a thin, faint white border. Dialogs and pop-ups
+opened there get the rounded frame too. A window keeps it when moved to
+another workspace while it floats, except into a lab workspace, where it
+turns square.
 
 The workspace then **stays in cascade mode**: every new window opened on it,
-even another instance of an app already there (a router or PC console from
-GNS3, a second terminal), floats, gets the same size and joins the pile on
-top. Other workspaces are not affected. Dialogs and pop-ups that open
-floating anyway keep their own size. Press `Super+Alt+F` again to tile
-everything back; new windows then open normally. A Hyprland config reload
-forgets which workspaces were in cascade mode.
+even another instance of an app already there, floats, gets the same size and
+joins the pile on top. Other workspaces are not affected. Dialogs and pop-ups
+that open floating anyway keep their own size. Press `Super+Alt+F` again to
+tile everything back; new windows then open normally. A Hyprland config
+reload forgets which workspaces were in cascade mode (the labs are back to
+floating).
 
 ## Themes
 

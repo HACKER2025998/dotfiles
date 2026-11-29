@@ -80,7 +80,7 @@ hl.window_rule({ name = "obsidian-opaque", match = { class = "^(md.obsidian.Obsi
 hl.window_rule({ name = "pt-subwindows", match = { class = "(?i).*packet.?tracer.*", title = "negative:(?i)^(Cisco Packet Tracer.*|.*- Cisco Packet Tracer.*)$" }, float = true, center = true, size = "(monitor_w*0.55) (monitor_h*0.7)" })
 hl.window_rule({ name = "gns3-dialogs", match = { class = "(?i).*gns3.*", title = "negative:(?i).*GNS3.*" }, float = true, center = true, size = "(monitor_w*0.6) (monitor_h*0.7)" })
 
--- GNOME / Windows look for floating windows (SUPER + ALT + F, workspaces 6 & 7):
+-- GNOME / Windows look for floating windows (lab workspaces 5 & 6; SUPER + ALT + F elsewhere is rounded, see below):
 -- square corners and a thin border so overlapping windows stay distinct.
 hl.window_rule({ name = "float-square", match = { float = true, tag = "negative:centered" }, rounding = 0, border_size = 1 })
 

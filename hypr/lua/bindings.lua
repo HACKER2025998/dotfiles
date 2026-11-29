@@ -1,10 +1,14 @@
 -- Active Hyprland keybinds. Dispatchers use the native Lua API.
--- Workspaces 6 and 7 (Packet Tracer / GNS3) always float, like GNOME.
--- SUPER + ALT + F still toggles them back to tiling for the session.
-local allfloat_by_workspace = { [6] = true, [7] = true }
--- Workspaces where SUPER + ALT + F turned the cascade on: every new window opened
--- there floats too and the pile is re-spread with it on top. Only those workspaces.
-local cascade_by_workspace = {}
+-- Lab workspaces 5 (GNS3) and 6 (Packet Tracer): auto-float + cascade from the
+-- start, with square frames (rule "float-square"), sub-windows included.
+-- SUPER + ALT + F puts them back to tiling; once a lab workspace is empty again
+-- it goes back to auto-float by itself.
+local lab_workspaces = { [5] = true, [6] = true }
+local allfloat_by_workspace = { [5] = true, [6] = true }
+-- Workspaces where the cascade is on (labs by default, others with SUPER + ALT + F):
+-- every new window opened there floats too and the pile is re-spread with it on top.
+-- Outside the labs those windows (and their pop-ups) get the rounded "cascaded" frame.
+local cascade_by_workspace = { [5] = true, [6] = true }
 -- Windows that opened already floating (dialogs, pop-ups): never resized by the cascade.
 local popup_windows = {}
 
@@ -22,7 +26,7 @@ end
 -- Windows / GNOME style: every window gets the same default size and they are
 -- spread in a cascade over the whole usable screen, so a piece of each stays
 -- visible (title bar + left edge). The active window ends on top, focused.
-local function cascade_windows(windows, top_address)
+local function cascade_windows(windows, top_address, workspace_id)
 	local monitor = hl.get_active_monitor()
 	if not monitor or not monitor.scale or monitor.scale <= 0 or #windows == 0 then
 		return
@@ -73,8 +77,9 @@ local function cascade_windows(windows, top_address)
 		hl.dispatch(hl.dsp.window.resize({ window = target, x = w, y = h }))
 		hl.dispatch(hl.dsp.window.move({ window = target, x = x, y = y }))
 		hl.dispatch(hl.dsp.window.alter_zorder({ window = target, mode = "top" }))
-		-- Same frame as SUPER + SHIFT + C (rule "cascade-glass" in rules.lua).
-		hl.dispatch(hl.dsp.window.tag({ window = target, tag = "+cascaded" }))
+		-- Same frame as SUPER + SHIFT + C (rule "cascade-glass" in rules.lua),
+		-- except on the lab workspaces, which keep square corners.
+		hl.dispatch(hl.dsp.window.tag({ window = target, tag = lab_workspaces[workspace_id] and "-cascaded" or "+cascaded" }))
 	end
 	hl.dispatch(hl.dsp.focus({ window = "address:" .. ordered[#ordered].address }))
 end
@@ -101,7 +106,7 @@ local function toggle_allfloat()
 		end
 	end
 	if target then
-		cascade_windows(windows)
+		cascade_windows(windows, nil, workspace.id)
 	end
 end
 _G.allfloat_toggle = toggle_allfloat -- for testing: hyprctl eval 'allfloat_toggle()'
@@ -128,7 +133,7 @@ local function recascade_with(address, workspace_id)
 				table.insert(pile, w)
 			end
 		end
-		cascade_windows(pile, address)
+		cascade_windows(pile, address, workspace_id)
 	end, { timeout = 120, type = "oneshot" })
 end
 
@@ -141,13 +146,34 @@ hl.on("window.open", function(window)
 		popup_windows[window.address] = true
 	end
 	apply_allfloat(window, workspace)
-	if cascade_by_workspace[workspace.id] and not popup_windows[window.address] then
-		recascade_with(window.address, workspace.id)
+	if cascade_by_workspace[workspace.id] then
+		if popup_windows[window.address] then
+			-- Pop-ups/dialogs: not moved, but same frame as the pile around them.
+			if not lab_workspaces[workspace.id] then
+				hl.dispatch(hl.dsp.window.tag({ window = "address:" .. window.address, tag = "+cascaded" }))
+			end
+		else
+			recascade_with(window.address, workspace.id)
+		end
 	end
 end)
 
+-- An empty lab workspace goes back to auto-float + cascade (undoes SUPER + ALT + F).
+local function reset_empty_labs()
+	hl.timer(function()
+		for id in pairs(lab_workspaces) do
+			local ok, windows = pcall(hl.get_workspace_windows, id)
+			if not ok or not windows or #windows == 0 then
+				allfloat_by_workspace[id] = true
+				cascade_by_workspace[id] = true
+			end
+		end
+	end, { timeout = 100, type = "oneshot" })
+end
+
 hl.on("window.destroy", function(window)
 	popup_windows[window.address] = nil
+	reset_empty_labs()
 end)
 _G.cascade_state = function() return cascade_by_workspace end -- for testing
 
@@ -156,6 +182,11 @@ hl.on("window.move_to_workspace", function(window, workspace)
 		apply_allfloat(window, workspace)
 		-- The "cascaded" tag stays: a window moved to another workspace keeps its
 		-- rounded frame as long as it floats (rule "cascade-glass" needs float).
+		-- Except into a lab workspace: square corners there.
+		if lab_workspaces[workspace.id] then
+			hl.dispatch(hl.dsp.window.tag({ window = "address:" .. window.address, tag = "-cascaded" }))
+		end
+		reset_empty_labs()
 	end
 end)
 hl.bind("CTRL + ALT + Delete", hl.dsp.exit(), { description = "Session: Exit Hyprland" })
