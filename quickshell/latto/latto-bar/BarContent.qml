@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Services.SystemTray
 import "../latto-island/services"
@@ -150,6 +151,45 @@ Rectangle {
                     {label: Caffeine.active ? "Allow sleep" : "Keep awake", icon: "coffee", run: () => Caffeine.toggle()},
                     {label: "Lock screen", icon: "lock", run: () => root.launch(["hyprlock"])}
                 ])
+            }
+            // Screen recording (same script as SUPER + ALT + S): click, pick the sound, then a screen
+            // or an area, click again to stop. Red with the elapsed time while recording.
+            BarButton {
+                id: recordButton
+                property bool recording: false
+                property int elapsed: 0
+                icon: recording ? "stop" : "record"
+                text: recording ? Math.floor(elapsed / 60) + ":" + String(elapsed % 60).padStart(2, "0") : ""
+                tint: recording ? Theme.red : Theme.textTertiary
+                active: recording
+                tooltip: recording ? "Recording the screen · click to stop" : "Record the screen · pick the sound, then click a screen or drag an area (Super+Alt+S)"
+                onClicked: {
+                    root.script("scripts/ScreenRecord.sh");
+                    recordPoll.restart();
+                }
+                onSecondaryClicked: root.showActions(recordButton, "Screen recording", [
+                    {label: recording ? "Stop recording" : "Record the screen", icon: recording ? "stop" : "record", run: () => root.script("scripts/ScreenRecord.sh")},
+                    {label: "Open recordings folder", icon: "folder", run: () => root.launch(["bash", "-c", "d=\"$(xdg-user-dir VIDEOS 2>/dev/null || echo $HOME/Videos)/Recordings\"; mkdir -p \"$d\"; xdg-open \"$d\""])}
+                ])
+                onRecordingChanged: elapsed = 0
+                Process {
+                    id: recordCheck
+                    command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/screenrecord.pid\"; [ -s \"$f\" ] && kill -0 \"$(cat \"$f\")\" 2>/dev/null"]
+                    onExited: code => recordButton.recording = code === 0
+                }
+                Timer {
+                    id: recordPoll
+                    interval: 1000
+                    repeat: true
+                    running: true
+                    triggeredOnStart: true
+                    onTriggered: {
+                        if (recordButton.recording)
+                            recordButton.elapsed += 1;
+                        if (!recordCheck.running)
+                            recordCheck.running = true;
+                    }
+                }
             }
             BarButton {
                 id: agentsButton

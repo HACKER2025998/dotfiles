@@ -264,6 +264,7 @@ hl.bind("SUPER + CTRL + Print", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/Scre
 hl.bind("SUPER + CTRL + SHIFT + Print", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ScreenShot.sh --in10"), { description = "Screenshots: In 10 seconds" })
 hl.bind("ALT + Print", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ScreenShot.sh --active"), { description = "Screenshots: Active window" })
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ScreenShot.sh --swappy"), { description = "Screenshots: Select area and edit" })
+hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ScreenRecord.sh"), { description = "Screen recording: Start (click a screen or drag an area) / stop" })
 hl.bind("SUPER + SHIFT + left", hl.dsp.window.resize({ x = -50, y = 0, relative = true }), { repeating = true, description = "Windows: Shrink width" })
 hl.bind("SUPER + SHIFT + right", hl.dsp.window.resize({ x = 50, y = 0, relative = true }), { repeating = true, description = "Windows: Grow width" })
 hl.bind("SUPER + SHIFT + up", hl.dsp.window.resize({ x = 0, y = -50, relative = true }), { repeating = true, description = "Windows: Shrink height" })

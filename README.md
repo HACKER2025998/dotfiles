@@ -164,7 +164,7 @@ same towards the previous workspace (down to workspace 1).
 
 ![The whole bar](./screenshots/bar.png)
 
-Left to right: workspaces, keep-awake, the agent chip (how many agent sessions
+Left to right: workspaces, keep-awake, screen recording, the agent chip (how many agent sessions
 are running), the island, then Claude, Codex, Gemini, notifications, Wi-Fi, Bluetooth,
 volume, battery and the clock.
 
@@ -182,6 +182,30 @@ spinner for Claude, blue for Codex.
 - **Battery**: the iOS 27 "percentage on" battery. The number is cut out of a
   solid pill that fills with the charge; green while plugged in, red at 20% and
   below. Hover for the time left.
+
+### Screen recording (`Super+Alt+S`)
+
+Press `Super+Alt+S`, or click the record button on the bar (right after the
+keep-awake cup). A centered panel asks which sound to record:
+
+| Key | Sound |
+|---|---|
+| `S` | PC sound only (what you hear) |
+| `M` | Microphone only |
+| `D` | PC sound and microphone |
+| `A` | No sound |
+
+Click a tile or press its key (arrows and `Enter` work too, `Esc` cancels). The
+last choice is selected the next time. Then the screen darkens: **click** a
+screen to record all of it, or **drag** to record an area (`Esc` cancels).
+
+While it records, the bar button turns red with the elapsed time. Press
+`Super+Alt+S` again, or click the red button, to stop. A notification offers to
+open the video or its folder. Videos go to `~/Videos/Recordings` (mp4, 60 fps).
+Right-click the button for "Open recordings folder".
+
+It needs `gpu-screen-recorder` (`sudo pacman -S gpu-screen-recorder`). The
+script is `hypr/scripts/ScreenRecord.sh`, the panel `quickshell/RecordPanel.qml`.
 
 ## What is included
 
@@ -254,6 +278,7 @@ always up to date. The ones used most:
 | `Super+Space` | Switch the keyboard between French and English |
 | `Super+Ctrl+L` | Lock the screen |
 | `Super+Shift+S` | Screenshot of an area, then edit it |
+| `Super+Alt+S` | Record the screen (pick the sound, then a screen or an area); again to stop |
 | `Super+Alt+N` | Do not disturb |
 | `Super+1…0` | Go to workspace 1 to 10; add `Shift` to take the window along |
 

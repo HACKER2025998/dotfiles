@@ -89,6 +89,13 @@ ShellRoot {
         walMuted: root.walColor8
     }
 
+    // Sound choice before a screen recording; qs ipc call record open (ScreenRecord.sh)
+    RecordPanel {
+        walForeground: root.walForeground
+        walAccent: root.walColor5
+        walMuted: root.walColor8
+    }
+
     InstallPanel {
         walForeground: root.walForeground
         walAccent: root.walColor5

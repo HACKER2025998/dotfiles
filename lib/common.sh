@@ -76,7 +76,7 @@ PACKAGES_LOOK=(
   ttf-jetbrains-mono ttf-jetbrains-mono-nerd adwaita-fonts noto-fonts noto-fonts-emoji
 )
 PACKAGES_TOOLS=(
-  kitty dolphin grim slurp swappy wl-clipboard cliphist brightnessctl playerctl
+  kitty dolphin grim slurp swappy wl-clipboard cliphist brightnessctl playerctl gpu-screen-recorder
   pamixer libpulse wireplumber network-manager-applet bluez bluez-utils blueman
   pavucontrol jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils
 )
