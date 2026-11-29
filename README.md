@@ -99,6 +99,30 @@ Pinned apps and the on/off state are kept in `~/.config/quickshell/dock.json`
 (`"pinned"` is a list of desktop file names without `.desktop`). The dock is
 `quickshell/Dock.qml`, `DockItem.qml`, `DockMenu.qml` and `DockState.qml`.
 
+### Desktop widgets (workspace 1)
+
+![Photo, weather, date and Docker widgets](./screenshots/widgets.png)
+
+macOS-style widgets in the top left corner of **workspace 1 only**. They sit on
+the desktop, above the wallpaper and under every window, stay put when the
+wallpaper changes, and slide away with workspace 1 when you switch.
+
+- **Photos**: the latest picture in `~/Pictures` (wallpapers left out). Click
+  to open it.
+- **Weather**: where you are (from [wttr.in](https://wttr.in)), now and the
+  next 18 hours, in French. Click for the full forecast in a terminal.
+- **Calendar**: today and this week. Click for three months (`cal`).
+- **Docker**: how many containers, how many running and stopped, and the
+  number of images. Click to open [lazydocker](https://github.com/jesseduffield/lazydocker)
+  (containers, logs, stats, networks, volumes, full config); if it isn't
+  installed it offers to install it. The widget only asks Docker while the
+  service is running, so it never starts it.
+
+![The widgets on the desktop](./screenshots/widgets-desktop.png)
+
+The widgets are `quickshell/DesktopWidgets.qml`; change `=== 1` in it to show
+them on another workspace.
+
 ### Move a window to another workspace with the mouse
 
 Hold `Super`, grab a window with the left button and push it against the
@@ -135,7 +159,7 @@ spinner for Claude, blue for Codex.
 | Part | Where | What it does |
 |---|---|---|
 | Hyprland | `hypr/lua/` | Configuration in Lua: master layout, window rules, keybinds whose descriptions feed the cheat sheet |
-| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`), workspace overview (`Super+Shift+A`), a macOS-style dock (`Super+Shift+D`) and live stats on the right edge |
+| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`), workspace overview (`Super+Shift+A`), a macOS-style dock (`Super+Shift+D`), desktop widgets on workspace 1 (photo, weather, calendar, Docker) and live stats on the right edge |
 | Latto bar | `quickshell/latto/` | Top bar with the dynamic island: media, agent activity, notifications, stats, timers, clipboard, calendar, quick controls |
 | Theme system | `themes/` | Seven themes that recolor Quickshell, the bar, Dolphin and Qt apps (Kvantum, qt6ct) |
 | Terminal | `kitty/`, `.zshrc`, `starship/` | kitty with vivid colors on black, zsh with oh-my-zsh, a Starship prompt |

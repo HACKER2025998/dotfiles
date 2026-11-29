@@ -104,6 +104,12 @@ ShellRoot {
     // SUPER+SHIFT+A: every workspace and window; qs ipc call overview toggle
     OverviewPanel {}
 
+    // macOS-style desktop widgets (photo, weather, date, Docker), workspace 1 only
+    Variants {
+        model: Quickshell.screens
+        delegate: DesktopWidgets {}
+    }
+
     // macOS-style dock at the bottom of every screen (Super+Shift+D: qs ipc call dock toggle)
     Variants {
         model: Quickshell.screens
