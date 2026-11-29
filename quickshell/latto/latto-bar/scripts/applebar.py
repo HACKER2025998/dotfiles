@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Waybar image-module icons in an iOS style: battery, wifi, and Claude/Codex agents.
+"""Waybar image-module icons in an iOS style: battery, wifi, and Claude/Codex/Gemini agents.
 
-Used by the latto bar (AppleIcon.qml). Usage: applebar.py battery|wifi|claude|codex
+Used by the latto bar (AppleIcon.qml). Usage: applebar.py battery|wifi|claude|codex|gemini
 Prints two lines for the waybar "image" module: the SVG path, then the tooltip.
 Each state gets its own file name so waybar notices the change and redraws.
 """
@@ -181,6 +181,10 @@ def agent(name):
         title = "Claude Code"
         n_run = running(r"(^|/)claude( |$)")
         files = glob.glob(os.path.expanduser("~/.claude/projects/*/*.jsonl"))
+    elif name == "gemini":
+        title = "Gemini CLI"
+        n_run = running(r"(^|/)gemini( |$)")
+        files = glob.glob(os.path.expanduser("~/.gemini/tmp/*/chats/*.json*"))
     else:
         title = "Codex"
         n_run = running(r"(^|/)codex( |$)|/bin/codex|codex\.js")
@@ -201,4 +205,5 @@ def agent(name):
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "battery"
     {"battery": battery, "wifi": wifi,
-     "claude": lambda: agent("claude"), "codex": lambda: agent("codex")}[what]()
+     "claude": lambda: agent("claude"), "codex": lambda: agent("codex"),
+     "gemini": lambda: agent("gemini")}[what]()

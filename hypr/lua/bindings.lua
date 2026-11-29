@@ -73,6 +73,8 @@ local function cascade_windows(windows, top_address)
 		hl.dispatch(hl.dsp.window.resize({ window = target, x = w, y = h }))
 		hl.dispatch(hl.dsp.window.move({ window = target, x = x, y = y }))
 		hl.dispatch(hl.dsp.window.alter_zorder({ window = target, mode = "top" }))
+		-- Same frame as SUPER + SHIFT + C (rule "cascade-glass" in rules.lua).
+		hl.dispatch(hl.dsp.window.tag({ window = target, tag = "+cascaded" }))
 	end
 	hl.dispatch(hl.dsp.focus({ window = "address:" .. ordered[#ordered].address }))
 end
@@ -94,6 +96,9 @@ local function toggle_allfloat()
 	cascade_by_workspace[workspace.id] = target or nil
 	for _, window in ipairs(windows) do
 		apply_allfloat(window, workspace)
+		if not target then
+			hl.dispatch(hl.dsp.window.tag({ window = "address:" .. window.address, tag = "-cascaded" }))
+		end
 	end
 	if target then
 		cascade_windows(windows)
@@ -149,6 +154,10 @@ _G.cascade_state = function() return cascade_by_workspace end -- for testing
 hl.on("window.move_to_workspace", function(window, workspace)
 	if workspace then
 		apply_allfloat(window, workspace)
+		-- Leaving the cascade: back to the normal frame.
+		if not cascade_by_workspace[workspace.id] then
+			hl.dispatch(hl.dsp.window.tag({ window = "address:" .. window.address, tag = "-cascaded" }))
+		end
 	end
 end)
 hl.bind("CTRL + ALT + Delete", hl.dsp.exit(), { description = "Session: Exit Hyprland" })

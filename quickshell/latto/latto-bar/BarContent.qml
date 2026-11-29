@@ -176,7 +176,7 @@ Rectangle {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            // Claude Code and Codex, as on the old Waybar: dimmed when no
+            // Claude Code, Codex and Gemini CLI, as on the old Waybar: dimmed when no
             // session is running; click opens a new session in kitty.
             AppleIcon {
                 kind: "claude"
@@ -189,6 +189,12 @@ Rectangle {
                 interval: 15000
                 iconHeight: 17
                 command: ["kitty", "--directory", Quickshell.env("HOME"), "codex"]
+            }
+            AppleIcon {
+                kind: "gemini"
+                interval: 15000
+                iconHeight: 17
+                command: ["kitty", "--directory", Quickshell.env("HOME"), "gemini"]
             }
             Item { width: 6; height: 1 }
             Row {

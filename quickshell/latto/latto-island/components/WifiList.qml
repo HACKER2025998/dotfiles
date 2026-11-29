@@ -17,7 +17,23 @@ Item {
     // The network whose password row is open, or "".
     property string askingFor: ""
 
-    Component.onCompleted: Network.watch()
+    // The rows on screen. A rescan (2.5 s after opening, then every 10 s)
+    // replaces Network.networks with a new array, which rebuilds every row:
+    // while a password row is open that would wipe what was typed and drop the
+    // focus, so the list stays as it is until the row closes.
+    property var shown: []
+    Connections {
+        target: Network
+        function onNetworksChanged() {
+            if (root.askingFor === "")
+                root.shown = Network.networks;
+        }
+    }
+
+    Component.onCompleted: {
+        shown = Network.networks;
+        Network.watch();
+    }
     Component.onDestruction: {
         Network.unwatch();
         if (manageIslandHold && askingFor !== "")
@@ -45,6 +61,7 @@ Item {
         if (manageIslandHold && askingFor !== "")
             IslandState.release();
         askingFor = "";
+        shown = Network.networks;
     }
 
     // A rounded text field with a placeholder.
@@ -174,7 +191,7 @@ Item {
 
     Label {
         anchors.centerIn: list
-        visible: !Network.wifiEnabled || Network.networks.length === 0
+        visible: !Network.wifiEnabled || root.shown.length === 0
         text: !Network.wifiEnabled ? "Wi-Fi is off" : Network.scanning ? "Looking for networks…" : "No networks found"
         color: Theme.textTertiary
     }
@@ -190,7 +207,7 @@ Item {
         clip: true
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
-        model: Network.networks
+        model: root.shown
 
         delegate: Item {
             id: row

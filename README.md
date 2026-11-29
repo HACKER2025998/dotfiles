@@ -9,7 +9,7 @@ package installer, all in one dark glass style.
 
 Built on top of [Fadilix's dotfiles](https://github.com/Fadilix/dotfiles)
 (itself grown from [JaKooLit's](https://github.com/JaKooLit) configuration),
-with my own additions: an iOS 27 battery, Claude and Codex on the bar, live
+with my own additions: an iOS 27 battery, Claude, Codex and Gemini on the bar, live
 agent activity, Apple-style icons, GNOME-like floating workspaces for network
 labs (Cisco Packet Tracer, GNS3), a window "center with margin" toggle and a
 Starship prompt.
@@ -112,7 +112,7 @@ same towards the previous workspace (down to workspace 1).
 ![The whole bar](./screenshots/bar.png)
 
 Left to right: workspaces, keep-awake, the agent chip (how many agent sessions
-are running), the island, then Claude, Codex, notifications, Wi-Fi, Bluetooth,
+are running), the island, then Claude, Codex, Gemini, notifications, Wi-Fi, Bluetooth,
 volume, battery and the clock.
 
 ![Agent activity in the island](./screenshots/bar-island.png)
@@ -121,11 +121,11 @@ The island shows the agent that is working, in which project, what it is doing
 ("Thinking", "Running a command", "Editing main.rs") and for how long. Orange
 spinner for Claude, blue for Codex.
 
-![Claude, Codex and the iOS 27 battery](./screenshots/bar-right.png)
+![Claude, Codex, Gemini and the iOS 27 battery](./screenshots/bar-right.png)
 
-- **Claude and Codex**: their logos, dimmed when no session is running. Hover
-  for the number of sessions running and started today; click to open a new
-  session in kitty.
+- **Claude, Codex and Gemini**: their logos, dimmed when no session is
+  running. Hover for the number of sessions running and started today; click
+  to open a new session in kitty (`claude`, `codex`, `gemini`).
 - **Battery**: the iOS 27 "percentage on" battery. The number is cut out of a
   solid pill that fills with the charge; green while plugged in, red at 20% and
   below. Hover for the time left.
@@ -224,7 +224,10 @@ local allfloat_by_workspace = { [6] = true, [7] = true }
 On any other workspace, `Super+Alt+F` floats every window and spreads them in
 a cascade: same size (62% x 68% of the screen, 80% for a lone window), from
 top left to bottom right so the top and left edge of each stays visible, the
-active one on top. Floating windows get square corners and a thin border.
+active one on top. They get the same frame as a `Super+Shift+C` centered
+window: rounded corners and a thin, faint white border (other floating
+windows keep square corners). The frame goes away when you tile them back or
+move one to another workspace.
 
 The workspace then **stays in cascade mode**: every new window opened on it,
 even another instance of an app already there (a router or PC console from

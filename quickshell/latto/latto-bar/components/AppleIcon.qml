@@ -5,11 +5,11 @@ import Quickshell.Io
 import "../../latto-island/theme"
 
 // An icon drawn by scripts/applebar.py, the same script the old Waybar used:
-// the iOS-style battery, or the Claude / Codex agent logos (dimmed when no
+// the iOS-style battery, or the Claude / Codex / Gemini agent logos (dimmed when no
 // session is running). The script prints the SVG path, then the tooltip.
 Item {
     id: root
-    property string kind: "battery"          // battery | claude | codex
+    property string kind: "battery"          // battery | claude | codex | gemini
     property int interval: 10000
     property real iconHeight: 17
     property var command: []                 // run on left click, if set
