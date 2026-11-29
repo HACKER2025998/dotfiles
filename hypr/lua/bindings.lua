@@ -384,6 +384,7 @@ hl.bind("SUPER + ALT + C", hl.dsp.exec_cmd("hyprpicker -a"), { description = "Ap
 hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("qs ipc call monitors toggle"), { description = "Panels: Projection (clone / extend / external only)" })
 hl.bind("SUPER + SHIFT + I", hl.dsp.exec_cmd("qs ipc call install toggle"), { description = "Panels: Install / remove packages" })
 hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("qs ipc call overview toggle"), { description = "Panels: Overview of workspaces and windows (click, search, drag to move)" })
+hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("qs ipc call dock toggle"), { description = "Panels: Show / hide the dock (macOS style, auto-hides when a window reaches it)" })
 hl.bind("SUPER + I", hl.dsp.exec_cmd("qs ipc call sysinfo toggle"), { description = "Panels: System dashboard (IP, CPU, RAM, disks, screens)" })
 hl.bind("SUPER + SHIFT + O", hl.dsp.exec_cmd("$HOME/.config/hypr/UserScripts/ZshChangeTheme.sh"), { description = "Apps: Change zsh theme" })
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("$HOME/.config/hypr/UserScripts/WallpaperEffects.sh"), { description = "Appearance: Wallpaper effects" })

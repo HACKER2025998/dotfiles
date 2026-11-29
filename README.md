@@ -72,6 +72,33 @@ each window where it really sits, plus a **+** tile for a new workspace.
 
 It can also be opened with `qs ipc call overview toggle`.
 
+### Dock
+
+![Dock: icons swell under the pointer, with the app name above](./screenshots/dock.png)
+
+A macOS-style dock at the bottom of every screen: Launchpad (opens the app
+launcher), your pinned apps, the apps you have open that aren't pinned, then
+the trash. Icons swell under the pointer, the app name shows above it, a dot
+marks running apps, and an app bounces while it starts.
+
+- **It moves out of the way by itself.** When a window reaches down to it (a
+  tiled window, a maximized one) it slides under the screen edge. Push the
+  pointer against the **bottom edge** to bring it back; it tucks away again
+  when the pointer leaves. When nothing is in the way (an empty workspace, a
+  floating or `Super+Shift+C` centered window that stops above it) it stays
+  up. Fullscreen hides it completely.
+- **Click** an app to open it, or bring its last window forward (with its
+  workspace). Click again to walk through its windows. **Middle-click** opens a
+  new window.
+- **Right-click** lists the app's windows, then **New Window**, **Keep in
+  Dock** / **Remove from Dock** and **Quit**. Right-click the trash to empty it.
+- `Super+Shift+D` turns the dock on and off (`qs ipc call dock toggle`, or
+  `show` / `hide`).
+
+Pinned apps and the on/off state are kept in `~/.config/quickshell/dock.json`
+(`"pinned"` is a list of desktop file names without `.desktop`). The dock is
+`quickshell/Dock.qml`, `DockItem.qml`, `DockMenu.qml` and `DockState.qml`.
+
 ### Move a window to another workspace with the mouse
 
 Hold `Super`, grab a window with the left button and push it against the
@@ -108,7 +135,7 @@ spinner for Claude, blue for Codex.
 | Part | Where | What it does |
 |---|---|---|
 | Hyprland | `hypr/lua/` | Configuration in Lua: master layout, window rules, keybinds whose descriptions feed the cheat sheet |
-| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`), workspace overview (`Super+Shift+A`) and live stats on the right edge |
+| Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`), workspace overview (`Super+Shift+A`), a macOS-style dock (`Super+Shift+D`) and live stats on the right edge |
 | Latto bar | `quickshell/latto/` | Top bar with the dynamic island: media, agent activity, notifications, stats, timers, clipboard, calendar, quick controls |
 | Theme system | `themes/` | Seven themes that recolor Quickshell, the bar, Dolphin and Qt apps (Kvantum, qt6ct) |
 | Terminal | `kitty/`, `.zshrc`, `starship/` | kitty with vivid colors on black, zsh with oh-my-zsh, a Starship prompt |
@@ -138,6 +165,7 @@ always up to date. The ones used most:
 | `Super+Shift+I` | Install or remove packages (pacman and AUR) |
 | `Super+Shift+P` | Projection: clone, extend, or external screen only |
 | `Super+Shift+A` | Overview of every workspace and window: click to go, drag a window onto a workspace to move it, type to find an app |
+| `Super+Shift+D` | Show or hide the dock (it also tucks itself away when a window reaches it; push the pointer against the bottom edge to bring it back) |
 | `Super+F1` | Keybind cheat sheet |
 | `Ctrl+Alt+P` | Power menu |
 
