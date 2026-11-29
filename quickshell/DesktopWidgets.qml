@@ -28,12 +28,83 @@ PanelWindow {
     readonly property var hyprMonitor: Hyprland.monitorFor(modelData)
     readonly property bool onDesk: !!(hyprMonitor && hyprMonitor.activeWorkspace && hyprMonitor.activeWorkspace.id === 1)
 
-    // 0 = in place, -1 = pushed off to the left with the workspace (workspace 1 is the leftmost).
-    property real offset: onDesk ? 0 : -1
-    Behavior on offset {
+    // In screen widths: 0 = in place, -1 = pushed off to the left with the
+    // workspace (workspace 1 is the leftmost). While three fingers swipe, it
+    // follows them; otherwise it slides to where workspace 1 is.
+    property bool swiping: false
+    property real swipeOffset: 0
+    readonly property real offset: swiping ? swipeOffset : animated
+    property real animated: onDesk ? 0 : -1
+    Behavior on animated {
+        enabled: !desk.swiping
         // Hyprland: workspaces slide, speed 4 (400 ms), bezier menu_decel (0.1, 1, 0, 1).
         NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.1, 1, 0, 1, 1, 1] }
     }
+
+    // ---- following a three-finger workspace swipe --------------------------
+    // Same maths as Hyprland's swipe: gestures.workspace_swipe_distance = 400,
+    // workspace_swipe_invert = true, so the workspace moves by
+    // (sum of dx / 400) screen widths, at most one, with the fingers.
+    readonly property real swipeDistance: 400
+    property real swipeSum: 0
+    // Where workspace 1 starts in this swipe: 0 (we are on it), -1 (it is the
+    // workspace to the left of this one), or NaN (not part of this swipe).
+    property real swipeBase: NaN
+
+    function leftNeighbour(id) {
+        var best = -1
+        var all = Hyprland.workspaces.values
+        for (var i = 0; i < all.length; i++) {
+            var w = all[i]
+            if (w.id > 0 && w.id < id && w.id > best && w.monitor === hyprMonitor) best = w.id
+        }
+        return best
+    }
+
+    function swipeLine(line) {
+        var p = line.split(" ")
+        if (p[0] === "begin") {
+            var current = hyprMonitor && hyprMonitor.activeWorkspace ? hyprMonitor.activeWorkspace.id : -1
+            swipeSum = 0
+            swipeBase = Number(p[1]) !== 3 || !hyprMonitor || !hyprMonitor.focused ? NaN
+                      : current === 1 ? 0
+                      : leftNeighbour(current) === 1 ? -1 : NaN
+            if (!isNaN(swipeBase)) {
+                swipeOffset = animated
+                swiping = true
+            }
+        } else if (p[0] === "update" && swiping) {
+            swipeSum += Number(p[1])
+            var f = Math.max(-1, Math.min(1, swipeSum / swipeDistance))
+            // Workspace 1 has nothing on its left: Hyprland doesn't move it right.
+            swipeOffset = swipeBase === 0 ? Math.min(0, f) : -1 + Math.max(0, f)
+        } else if (p[0] === "end" && swiping) {
+            // Hyprland switches (or not) as the fingers lift; give its event a
+            // moment to arrive, then finish the slide from where the fingers left it.
+            swipeEnd.restart()
+        }
+    }
+    Timer {
+        id: swipeEnd
+        interval: 70
+        onTriggered: {
+            desk.animated = desk.swipeOffset   // start the slide from the fingers
+            desk.swiping = false
+            desk.animated = Qt.binding(() => desk.onDesk ? 0 : -1)
+        }
+    }
+
+    Process {
+        id: swipeWatch
+        readonly property string dir: Quickshell.env("HOME") + "/.config/quickshell/scripts"
+        // Builds the watcher the first time (or after the source changes), then runs it.
+        command: ["sh", "-c", "cd \"$1\" && { [ swipe-watch -nt swipe-watch.c ] || cc -O2 -o swipe-watch swipe-watch.c -linput; } && exec ./swipe-watch", "sh", dir]
+        running: true
+        stdout: SplitParser { onRead: line => desk.swipeLine(line) }
+        // Touchpad gone (suspend, unplug): try again a bit later.
+        onExited: restartWatch.restart()
+    }
+    Timer { id: restartWatch; interval: 5000; onTriggered: swipeWatch.running = true }
 
     visible: offset > -1
     anchors { top: true; left: true }

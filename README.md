@@ -105,7 +105,16 @@ Pinned apps and the on/off state are kept in `~/.config/quickshell/dock.json`
 
 macOS-style widgets in the top left corner of **workspace 1 only**. They sit on
 the desktop, above the wallpaper and under every window, stay put when the
-wallpaper changes, and slide away with workspace 1 when you switch.
+wallpaper changes, and move with workspace 1 when you switch: they slide with
+it on `Super+scroll` or a keybind, and **follow your fingers during a
+three-finger swipe** (cancel the swipe and they come back). Workspace 1 is
+kept even when empty, so you can always swipe back to it.
+
+Hyprland doesn't tell anyone how far a swipe has gone, so a small helper,
+`quickshell/scripts/swipe-watch.c`, reads the touchpad's swipe gestures through
+libinput (without grabbing it) and the widgets apply the same maths as
+Hyprland's swipe. It is compiled on first use (`gcc`, `libinput`) and needs
+your user in the `input` group.
 
 - **Photos**: the latest picture in `~/Pictures` (wallpapers left out). Click
   to open it.
