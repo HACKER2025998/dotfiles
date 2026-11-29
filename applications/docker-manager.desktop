@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Docker
+GenericName=Docker manager
+Comment=Containers, compose stacks, images, volumes and networks: start, stop, remove, logs and live CPU / memory per container (lazydocker)
+Keywords=docker;container;compose;stack;volume;image;network;portainer;lazydocker;
+Icon=docker
+Exec=kitty --class lazydocker --title Docker sh -c "exec \\"\\$HOME/.config/quickshell/scripts/docker-tui.sh\\""
+Terminal=false
+Categories=Development;System;

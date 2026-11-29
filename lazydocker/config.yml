@@ -1,0 +1,30 @@
+# lazydocker, opened by "Docker" in the app launcher (Super+D).
+# Keys: ? shows every action of the focused panel. Containers: s stop, r restart,
+# d remove, p pause, enter details, E shell inside, b bulk actions.
+gui:
+  returnImmediately: false
+  wrapMainPanel: true
+  sidePanelWidth: 0.3
+  expandFocusedSidePanel: true
+  containerStatusHealthStyle: "long"
+logs:
+  timestamps: false
+  since: "60m"
+stats:
+  # Live graphs in each container's "Stats" tab.
+  maxDuration: 5m
+  graphs:
+    - caption: CPU (%)
+      statPath: DerivedStats.CPUPercentage
+      color: cyan
+    - caption: Memory (%)
+      statPath: DerivedStats.MemoryPercentage
+      color: green
+customCommands:
+  containers:
+    - name: "shell (bash, else sh)"
+      attach: true
+      command: "docker exec -it {{ .Container.ID }} sh -c 'command -v bash >/dev/null && exec bash || exec sh'"
+    - name: "follow logs"
+      attach: true
+      command: "docker logs -f --tail 200 {{ .Container.ID }}"

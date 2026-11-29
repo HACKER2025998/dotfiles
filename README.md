@@ -116,16 +116,31 @@ libinput (without grabbing it) and the widgets apply the same maths as
 Hyprland's swipe. It is compiled on first use (`gcc`, `libinput`) and needs
 your user in the `input` group.
 
-- **Photos**: the latest picture in `~/Pictures` (wallpapers left out). Click
-  to open it.
+- **Photos**: the latest picture in `~/Pictures/Camera`. Click to open it.
 - **Weather**: where you are (from [wttr.in](https://wttr.in)), now and the
   next 18 hours, in French. Click for the full forecast in a terminal.
 - **Calendar**: today and this week. Click for three months (`cal`).
 - **Docker**: how many containers, how many running and stopped, and the
-  number of images. Click to open [lazydocker](https://github.com/jesseduffield/lazydocker)
-  (containers, logs, stats, networks, volumes, full config); if it isn't
-  installed it offers to install it. The widget only asks Docker while the
-  service is running, so it never starts it.
+  number of images. The widget only asks Docker while the service is running,
+  so it never starts it.
+
+### Docker manager (`Super+D`, then "Docker")
+
+A **Docker** entry in the app launcher opens
+[lazydocker](https://github.com/jesseduffield/lazydocker) in kitty, a
+Portainer-like manager in the terminal:
+
+- **Every container**, grouped by compose project (stacks), with its state and
+  exit code; start, stop, restart, pause, remove, or a shell inside (`E`).
+- **Live CPU and memory graphs** per container (`Stats` tab), plus logs,
+  environment, processes (`Top`) and the full config: ports, mounts, networks.
+- **Images, volumes and networks**, with where each volume lives on disk, and
+  bulk clean-ups (`b`).
+- `?` lists every action of the panel you are in.
+
+It always starts outside any compose folder, so every project shows up. The
+config is `lazydocker/config.yml`; if lazydocker is missing, the entry offers
+to install it.
 
 ![The widgets on the desktop](./screenshots/widgets-desktop.png)
 

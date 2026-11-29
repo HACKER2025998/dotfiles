@@ -6,7 +6,7 @@ import Quickshell.Widgets
 import QtQuick
 
 // macOS-style desktop widgets, top left of the screen, on workspace 1 only:
-// the latest photo in ~/Pictures, the weather, the date, and Docker.
+// the latest photo in ~/Pictures/Camera, the weather, the date, and Docker.
 // They sit on the "bottom" layer (above the wallpaper, under every window) and
 // slide away with workspace 1 when you switch, like they belong to it.
 PanelWindow {
@@ -125,14 +125,15 @@ PanelWindow {
     component Card: Rectangle {
         id: card
         property alias hovered: hover.hovered
+        property bool clickable: true
         signal clicked()
         radius: 22
         color: Theme.cardTint(0.5)
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, hover.hovered ? 0.2 : 0.1)
+        border.color: Qt.rgba(1, 1, 1, hover.hovered && clickable ? 0.2 : 0.1)
         Behavior on border.color { ColorAnimation { duration: 160 } }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { id: tap; onTapped: card.clicked() }
+        HoverHandler { id: hover; cursorShape: card.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor }
+        TapHandler { id: tap; enabled: card.clickable; onTapped: card.clicked() }
         scale: tap.pressed ? 0.98 : 1
         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
     }
@@ -158,7 +159,7 @@ PanelWindow {
             }
             Process {
                 id: photoFinder
-                command: ["sh", "-c", "find \"$HOME/Pictures\" -maxdepth 4 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.heic' \\) -not -ipath '*/wallpapers/*' -not -name 'tn_*' -printf '%T@\\t%p\\n' 2>/dev/null | sort -nr | head -n 1"]
+                command: ["sh", "-c", "find \"$HOME/Pictures/Camera\" -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.heic' \\) -printf '%T@\\t%p\\n' 2>/dev/null | sort -nr | head -n 1"]
                 stdout: StdioCollector {
                     onStreamFinished: {
                         var line = text.trim()
@@ -446,7 +447,7 @@ PanelWindow {
             y: calendar.y
             width: desk.smallW
             height: desk.rowH
-            onClicked: desk.run(["kitty", "--class", "lazydocker", "--title", "Docker", "sh", Quickshell.env("HOME") + "/.config/quickshell/scripts/docker-tui.sh"])
+            clickable: false   // the full Docker manager is "Docker" in the app launcher (Super+D)
 
             property bool daemon: false
             property int total: 0

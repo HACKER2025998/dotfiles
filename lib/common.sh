@@ -15,6 +15,8 @@ CONFIG_DIRS=(hypr quickshell themes qt6ct xdg-desktop-portal pypr kitty nvim tmu
 CONFIG_FILES=(
   "dolphin/dolphinrc:.config/dolphinrc"
   "starship/starship.toml:.config/starship.toml"
+  "lazydocker/config.yml:.config/lazydocker/config.yml"
+  "applications/docker-manager.desktop:.local/share/applications/docker-manager.desktop"
   "gtk/gtk-3.0/settings.ini:.config/gtk-3.0/settings.ini"
   "gtk/gtk-4.0/settings.ini:.config/gtk-4.0/settings.ini"
 )
@@ -44,6 +46,8 @@ MANAGED_PATHS+=(
   .config/kdeglobals                   # written by the theme command
   .config/dolphinrc                    # written by the theme command
   .config/starship.toml
+  .config/lazydocker/config.yml
+  .local/share/applications/docker-manager.desktop
   .config/gtk-3.0/settings.ini
   .config/gtk-4.0/settings.ini
   .local/share/icons/default           # cursor theme
@@ -59,7 +63,7 @@ SYNC_EXCLUDES=(
   '*.bak*' '*.tgz' 'assets/' '*usage*.json' 'app_frecency.json' 'qml_color.json'
   'current.json' 'latto-island/demo/' 'latto-island/bin/latto-agent' '.latto-install-*'
   '.initial_startup_done' 'active_monitor_profile.lua' 'active_animations.lua'
-  'touchpad.status' 'node_modules/' '/plugins/' 'latto-island/bin/latto-agent' '.cache/' 'wallpaper_effects/'
+  'touchpad.status' 'swipe-watch' 'node_modules/' '/plugins/' 'latto-island/bin/latto-agent' '.cache/' 'wallpaper_effects/'
 )
 
 # Packages needed to run this Hyprland setup, and nothing else.
@@ -76,7 +80,7 @@ PACKAGES_TOOLS=(
   pamixer libpulse wireplumber network-manager-applet bluez bluez-utils blueman
   pavucontrol jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils
 )
-PACKAGES_APPS=(neovim tmux yazi cava git ripgrep fd unzip starship lsd go upower)
+PACKAGES_APPS=(neovim tmux yazi cava git ripgrep fd unzip starship lsd go upower lazydocker)
 PACKAGES_ZSH=(zsh zoxide fzf lsd)
 PACKAGES_KDE_PORTAL=(xdg-desktop-portal-kde)
 
