@@ -9,13 +9,29 @@ Item {
     property real size: 16
     implicitWidth: size
     implicitHeight: size
+    // Apple-style Wi-Fi fan: a solid wedge and two thick arcs from one centre.
+    // level 1-3 lights that many parts, the rest stay faint; off dims them all
+    // and cuts a slash through (masked so the slash has a clean gap around it).
+    function wifiGlyph(level, off) {
+        const lit = i => off ? 0.45 : (i <= level ? 1 : 0.28);
+        const parts = '<path opacity="' + lit(1) + '" d="M12 20 8.46 16.46A5 5 0 0 1 15.54 16.46Z" fill="currentColor" stroke-width="1.6"/>'
+            + '<path opacity="' + lit(2) + '" d="M4.93 12.93A10 10 0 0 1 19.07 12.93" stroke-width="2.6"/>'
+            + '<path opacity="' + lit(3) + '" d="M1.39 9.39A15 15 0 0 1 22.61 9.39" stroke-width="2.6"/>';
+        if (!off) return parts;
+        return '<mask id="cut"><rect width="24" height="24" fill="#fff"/><path d="M4.5 3.5 19.5 20.5" stroke="#000" stroke-width="5.2"/></mask>'
+            + '<g mask="url(#cut)">' + parts + '</g>'
+            + '<path d="M4.5 3.5 19.5 20.5" stroke-width="2.2"/>';
+    }
     readonly property var drawings: ({
         agents: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><circle cx="10" cy="11" r=".6"/><circle cx="14" cy="11" r=".6"/><path d="M10 15h4"/>',
         grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
         bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
         moon: '<path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/>',
-        wifi: '<path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r=".8" fill="currentColor" stroke="none"/>',
-        wifiOff: '<path d="m3 3 18 18M2 8a16 16 0 0 1 3-1.8M10 4.8A16 16 0 0 1 22 8M5 12a11 11 0 0 1 4-2M14 10a11 11 0 0 1 5 2M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r=".8"/>',
+        wifi: root.wifiGlyph(3, false),
+        wifi1: root.wifiGlyph(1, false),
+        wifi2: root.wifiGlyph(2, false),
+        wifi3: root.wifiGlyph(3, false),
+        wifiOff: root.wifiGlyph(0, true),
         bluetooth: '<path d="m7 7 10 10-5 4V3l5 4L7 17"/>',
         volume: '<path d="M11 4 6 8H3v8h3l5 4ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>',
         volumeOff: '<path d="M11 4 6 8H3v8h3l5 4ZM16 9l6 6m0-6-6 6"/>',

@@ -18,6 +18,11 @@ QtObject {
     readonly property string portalProbeUrl: "http://neverssl.com"
     // [{ name, type }], e.g. { name: "Home", type: "802-11-wireless" }
     property var connections: []
+    // A real uplink (Wi-Fi or cable), not loopback / Docker bridges.
+    readonly property bool online: connections.some(c => c.type === "802-11-wireless" || c.type === "802-3-ethernet")
+    readonly property bool onWifi: connections.some(c => c.type === "802-11-wireless")
+    // Signal of the Wi-Fi network in use, 0-100 (0 when none).
+    property int wifiSignal: 0
 
     // Nearby networks, strongest first, one row per name:
     // [{ ssid, signal, security, secure, enterprise, active, known }]
@@ -265,14 +270,16 @@ QtObject {
     // Lines: the Wi-Fi radio ("enabled"/"disabled"), connectivity, then one
     // line per active connection.
     property Process probe: Process {
-        command: ["sh", "-c", "nmcli radio wifi 2>/dev/null; nmcli -t -f CONNECTIVITY general 2>/dev/null; nmcli -t -f NAME,TYPE connection show --active 2>/dev/null"]
+        command: ["sh", "-c", "nmcli radio wifi 2>/dev/null; nmcli -t -f CONNECTIVITY general 2>/dev/null; nmcli -t -f NAME,TYPE connection show --active 2>/dev/null; nmcli -t -f IN-USE,SIGNAL device wifi list --rescan no 2>/dev/null | sed -n 's/^\\*:/S:/p' | head -1"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = this.text.trim().split("\n");
                 root.wifiEnabled = lines[0] === "enabled";
                 root.connectivity = lines[1] || "";
+                const sig = lines.find(line => line.startsWith("S:"));
+                root.wifiSignal = sig ? (parseInt(sig.slice(2)) || 0) : 0;
                 root.connections = lines.slice(2)
-                    .filter(line => line.length > 0)
+                    .filter(line => line.length > 0 && !line.startsWith("S:"))
                     .map(line => {
                         const parts = line.split(":");
                         return { name: parts[0], type: parts[1] || "" };

@@ -290,9 +290,12 @@ Rectangle {
             BarButton {
                 id: networkButton
                 visible: root.wingWidth > 260
-                icon: Network.connections.length > 0 ? "wifi" : "wifiOff"
-                tint: Network.connections.length > 0 ? Theme.textSecondary : Theme.red
-                tooltip: Network.connections.map(c => c.name).join(", ") || "Disconnected"
+                icon: !Network.online ? "wifiOff"
+                    : !Network.onWifi ? "wifi3"
+                    : Network.wifiSignal >= 67 ? "wifi3" : Network.wifiSignal >= 34 ? "wifi2" : "wifi1"
+                tint: Network.online ? Theme.textSecondary : Theme.red
+                tooltip: Network.connections.filter(c => c.type === "802-11-wireless" || c.type === "802-3-ethernet")
+                    .map(c => c.name).join(", ") || "Disconnected"
                 active: root.popupKind === "network"
                 onClicked: root.showWifi(networkButton)
                 onSecondaryClicked: root.showActions(networkButton, "Network", [
