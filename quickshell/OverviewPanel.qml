@@ -175,6 +175,8 @@ PanelWindow {
     IpcHandler {
         target: "overview"
         function toggle(): void { ov.toggle() }
+        function open(): void { if (!ov.open) ov.show() }
+        function close(): void { if (ov.open) ov.close() }
     }
 
     visible: open

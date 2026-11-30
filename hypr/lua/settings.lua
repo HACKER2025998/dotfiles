@@ -147,3 +147,8 @@ end
 local active_animations = (os.getenv("HOME") or "/home/fadilix") .. "/.config/hypr/lua/active_animations.lua"
 local active_chunk = loadfile(active_animations)
 if active_chunk then active_chunk() end
+if active_chunk then active_chunk() end
+
+-- 4 fingers up = Overview (same as SUPER+SHIFT+A), 4 fingers down = close it.
+hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(hl.dsp.exec_cmd("qs ipc call overview open")) end })
+hl.gesture({ fingers = 4, direction = "down", action = function() hl.dispatch(hl.dsp.exec_cmd("qs ipc call overview close")) end })

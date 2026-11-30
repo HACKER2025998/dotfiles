@@ -70,7 +70,8 @@ each window where it really sits, plus a **+** tile for a new workspace.
   the rest fade, and `Enter` goes to the most recently used match.
 - Arrows pick a workspace, `1`-`9` jump straight to one, `Esc` closes.
 
-It can also be opened with `qs ipc call overview toggle`.
+It can also be opened with a four-finger swipe up on the touchpad (swipe down to close it),
+or with `qs ipc call overview toggle` (also `open` / `close`).
 
 ### Dock
 
