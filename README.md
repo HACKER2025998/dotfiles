@@ -330,6 +330,52 @@ middle of the screen.
 It is its own Quickshell instance (`quickshell/ytdl/`), so nothing runs once it
 is closed. The launcher entry is `applications/yt-dlp-gui.desktop`.
 
+### Lecture notes (`Super+Shift+R`)
+
+![Lecture notes: pick the AI, name the file, the recording chip under the bar, a notification passing over it](./screenshots/lecture-notes.png)
+
+Records a class, then the AI you pick writes clean study notes as a Markdown
+file. Open it with `Super+Shift+R`, or type "Lecture notes" in the launcher
+(`Super+D`).
+
+1. **Pick the AI**: Claude (Claude Code), Gemini (Gemini CLI) or Codex (Codex
+   CLI). Click it or press `C`, `G`, `X` (arrows and `Enter` work too). Only
+   the one you pick is used. If it is signed out, its sign-in opens in a
+   terminal and the browser; once you are signed in, the panel comes back.
+2. **Name the file** (default `Class <date> <time>`), press `Enter`.
+3. **Recording**: the panel goes, and a chip floats centered just under the bar
+   with a mic, live level bars, the time and a stop button. It stays on every
+   workspace and over full-screen apps. Notifications and the calendar open
+   over it, then it shows again.
+4. **Stop** (the button, or `Super+Shift+R` again): a notification says the
+   work is in progress. When the notes are written, another one gives the path:
+   `~/Documents/Notes/<name>.md`, with **Open** and **Show in folder**.
+
+How it works: [whisper.cpp](https://github.com/ggml-org/whisper.cpp) turns the
+audio into text **on your machine**, with the GPU through Vulkan when
+`ggml-vulkan` is installed (an hour of class takes about 10 to 25 minutes on an
+i7-1255U). Silences are skipped (Silero VAD). Then only the text goes to the AI
+you picked, which writes the notes in the language of the class: summary, one
+section per topic, definitions, formulas, key points, homework. The audio and
+the text are deleted afterwards: only the `.md` stays. If something fails,
+nothing is deleted and the notification offers **Retry**.
+
+Also:
+- The laptop does not go to sleep while it records (the screen still locks and
+  turns off). Closing the lid still suspends.
+- If the microphone clips, its volume is lowered during the recording, then put
+  back.
+- The Whisper model (`ggml-small`, 465 MB) downloads on first use into
+  `~/.local/share/whisper/`. Put `ggml-large-v3-turbo-q5_0.bin` there for better
+  accuracy (about 2× slower): it is used when present.
+- Nothing runs until you call it: the app is its own Quickshell instance
+  (`quickshell/lecture/`) and quits once the recording is handed over. The chip
+  is `quickshell/latto/latto-island/components/LectureChip.qml`.
+- Set `LECTURE_NOTES_DIR` to save the notes somewhere else.
+
+It needs `whisper-cpp` and `ffmpeg` (`ggml-vulkan` for the GPU), and at least
+one of the three agents installed: Claude Code, Gemini CLI or Codex CLI.
+
 ## What is included
 
 | Part | Where | What it does |
@@ -338,6 +384,7 @@ is closed. The launcher entry is `applications/yt-dlp-gui.desktop`.
 | Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`), workspace overview (`Super+Shift+A`), a macOS-style dock (`Super+Shift+D`), desktop widgets on workspace 1 (photo, weather, calendar, Docker) and live stats on the right edge |
 | Latto bar | `quickshell/latto/` | Top bar with the dynamic island: media, agent activity, notifications, stats, timers, clipboard, calendar, quick controls |
 | Music downloader | `quickshell/ytdl/` | A yt-dlp window (`Super+Y`): link, format, progress, saved to `~/Music` |
+| Lecture notes | `quickshell/lecture/` | Records a class (`Super+Shift+R`); Whisper transcribes it locally, then Claude, Gemini or Codex writes the notes as a `.md` |
 | Theme system | `themes/` | Seven themes that recolor Quickshell, the bar, Dolphin and Qt apps (Kvantum, qt6ct) |
 | Terminal | `kitty/`, `.zshrc`, `starship/` | kitty with vivid colors on black, zsh with oh-my-zsh, a Starship prompt |
 | Editors and tools | `nvim/`, `tmux/`, `yazi/`, `cava/` | LazyVim, tmux, the yazi file manager, the cava visualizer |
@@ -395,6 +442,7 @@ always up to date. The ones used most:
 | `Super+B`, `Super+C`, `Super+E`, `Super+O`, `Super+K` | Browser, VS Code, Dolphin, Obsidian, tiled terminal: jump to the open window or start one. Add `Ctrl` for a new window |
 | `Super+T` | Neovim in tmux |
 | `Super+Y` | Music downloader (yt-dlp) |
+| `Super+Shift+R` | Lecture notes: record a class, the AI writes the `.md` (press again to stop) |
 | `Super+Ctrl+S` | Settings |
 | `Super+Alt+C` | Color picker |
 

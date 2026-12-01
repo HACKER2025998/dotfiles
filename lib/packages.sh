@@ -46,6 +46,7 @@ bluetooth           ; bluez bluez-utils blueman ; bluez bluez-tools blueman    ;
 tools               ; jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils upower ; jq libnotify ImageMagick vips-tools libqalculate lm_sensors curl pciutils upower ; jq libnotify-bin imagemagick libvips-tools qalc lm-sensors curl pciutils upower ; jq libnotify imagemagick vips libqalculate lm_sensors curl pciutils
 nwg                 ; nwg-look nwg-displays ; nwg-look,- nwg-displays,-    ; nwg-look,- nwg-displays,-         ; nwg-look nwg-displays
 music               ; yt-dlp ffmpeg python-mutagen ; yt-dlp ffmpeg-free python3-mutagen ; yt-dlp ffmpeg python3-mutagen ; yt-dlp ffmpeg python3Packages.mutagen
+lecture-notes       ; whisper-cpp ggml-vulkan ; whisper-cpp,-          ; whisper-cpp,-                     ; whisper-cpp
 deno                ; deno                  ; -                            ; -                                 ; deno
 shell-tools         ; neovim tmux cava git ripgrep fd unzip lsd go ; neovim tmux cava git ripgrep fd-find unzip lsd golang ; neovim tmux cava git ripgrep fd-find unzip lsd golang-go ; neovim tmux cava git ripgrep fd unzip lsd go
 yazi                ; yazi                  ; @yazi                        ; @yazi                             ; yazi

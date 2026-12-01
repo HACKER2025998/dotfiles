@@ -47,6 +47,7 @@ PanelWindow {
         Region { item: barLoader.visible ? barLoader : null }
         Region { item: leftShoulder.visible ? leftShoulder : null }
         Region { item: rightShoulder.visible ? rightShoulder : null }
+        Region { item: lectureChip.active ? lectureChip : null }
     }
 
     Loader {
@@ -142,6 +143,14 @@ PanelWindow {
             const label = ws.name && ws.name !== String(ws.id) ? ws.name : String(ws.id);
             Activities.show("workspace", 30, { label: label, value: -1 }, Settings.hudDuration);
         }
+    }
+
+    // Lecture notes recording chip: floats centered just under the bar. Declared
+    // before the shoulders and the pill so the island opens over it.
+    LectureChip {
+        id: lectureChip
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: window.hostTopMargin + (window.integrated && !window.fullscreen ? window.hostCompactHeight : 0) + 8
     }
 
     // Concave shoulders join the growing notch to the bar's bottom edge.

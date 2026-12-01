@@ -545,6 +545,7 @@ hl.bind("SUPER + C", focus_or_launch({ "code", "code-oss", "com.microsoft.vscode
 hl.bind("SUPER + CTRL + C", hl.dsp.exec_cmd("code"), { description = "Apps: New VS Code window" })
 hl.bind("ALT + R", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ToggleBlueLight.sh"), { description = "System: Toggle blue light filter" })
 hl.bind("SUPER + Y", hl.dsp.exec_cmd("$HOME/.config/quickshell/scripts/ytdl.sh"), { description = "Apps: yt-dlp music downloader" })
+hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("$HOME/.config/quickshell/scripts/lecture.sh"), { description = "Apps: Lecture notes (record a class, AI writes the .md) / stop" })
 hl.bind("SUPER + CTRL + S", hl.dsp.exec_cmd("$HOME/.config/quickshell/scripts/hyprsettings.sh"), { description = "Apps: Réglages (HyprSettingsLatto)" })
 hl.bind("SUPER + ALT + Y", hl.dsp.exec_cmd("$HOME/.config/hypr/UserScripts/toggle_pointers.sh"), { description = "System: Toggle pointer" })
 hl.bind(

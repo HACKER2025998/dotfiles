@@ -19,6 +19,7 @@ CONFIG_FILES=(
   "applications/docker-manager.desktop:.local/share/applications/docker-manager.desktop"
   "applications/yt-dlp-gui.desktop:.local/share/applications/yt-dlp-gui.desktop"
   "applications/hyprsettings-latto.desktop:.local/share/applications/hyprsettings-latto.desktop"
+  "applications/lecture-notes.desktop:.local/share/applications/lecture-notes.desktop"
   "gtk/gtk-3.0/settings.ini:.config/gtk-3.0/settings.ini"
   "gtk/gtk-4.0/settings.ini:.config/gtk-4.0/settings.ini"
 )
@@ -52,6 +53,7 @@ MANAGED_PATHS+=(
   .local/share/applications/docker-manager.desktop
   .local/share/applications/yt-dlp-gui.desktop
   .local/share/applications/hyprsettings-latto.desktop
+  .local/share/applications/lecture-notes.desktop
   .config/gtk-3.0/settings.ini
   .config/gtk-4.0/settings.ini
   .local/share/icons/default           # cursor theme
@@ -83,7 +85,7 @@ PACKAGES_TOOLS=(
   kitty dolphin grim slurp swappy wl-clipboard cliphist brightnessctl playerctl gpu-screen-recorder
   pamixer libpulse wireplumber network-manager-applet bluez bluez-utils blueman
   pavucontrol nwg-look nwg-displays jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils
-  yt-dlp ffmpeg deno python-mutagen
+  yt-dlp ffmpeg deno python-mutagen whisper-cpp ggml-vulkan
 )
 PACKAGES_APPS=(neovim tmux yazi cava git ripgrep fd unzip starship lsd go upower lazydocker)
 PACKAGES_ZSH=(zsh zoxide fzf lsd)

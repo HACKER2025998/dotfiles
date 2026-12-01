@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Lecture notes
+Name[fr]=Notes de cours
+GenericName=Class recorder
+GenericName[fr]=Enregistreur de cours
+Comment=Record a class; Claude, Gemini or Codex writes the notes as a Markdown file
+Comment[fr]=Enregistre un cours ; Claude, Gemini ou Codex en fait des notes en Markdown
+Keywords=lecture;class;notes;record;transcribe;whisper;cours;prise;enregistrer;micro;
+Icon=audio-input-microphone
+Exec=sh -c "exec \\"\\$HOME/.config/quickshell/scripts/lecture.sh\\""
+Terminal=false
+Categories=Office;Education;AudioVideo;
+StartupNotify=false
