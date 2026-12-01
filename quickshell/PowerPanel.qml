@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import "i18n"
 
 // Power menu over a blurred screen, macOS style. Opened by the power icon at the right of
 // the bar, the power button, or Ctrl+Alt+P: qs ipc call power toggle
@@ -16,17 +17,17 @@ GlassPanel {
 
     // Runs systemctl and says so if it is refused.
     function systemctl(verb) {
-        return ["sh", "-c", 'systemctl "$1" || notify-send -u critical "Action impossible" "systemctl $1 a échoué (voir journalctl -b)"', "sh", verb]
+        return ["sh", "-c", 'systemctl "$1" || notify-send -u critical "$2" "$3"', "sh", verb, Lang.tr("Action failed"), Lang.trf("systemctl %1 failed (see journalctl -b)", verb)]
     }
 
     // confirm: needs a second press, since it ends running apps
     readonly property var actions: [
-        { id: "suspend", label: "Veille", key: "V", icon: "\u{F0904}", confirm: false, main: true, cmd: systemctl("suspend-then-hibernate") },
-        { id: "hibernate", label: "Hibernation", key: "H", icon: "\u{F0717}", confirm: false, main: true, cmd: systemctl("hibernate") },
-        { id: "reboot", label: "Redémarrer", key: "R", icon: "\u{F0709}", confirm: true, main: true, cmd: systemctl("reboot") },
-        { id: "shutdown", label: "Éteindre", key: "E", icon: "\u{F0425}", confirm: true, main: true, cmd: systemctl("poweroff") },
-        { id: "lock", label: "Verrouiller", key: "L", icon: "\u{F033E}", confirm: false, main: false, cmd: [home + "/.config/hypr/scripts/LockScreen.sh"] },
-        { id: "logout", label: "Se déconnecter", key: "D", icon: "\u{F0343}", confirm: true, main: false, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] }
+        { id: "suspend", label: Lang.tr("Sleep"), key: "V", icon: "\u{F0904}", confirm: false, main: true, cmd: systemctl("suspend-then-hibernate") },
+        { id: "hibernate", label: Lang.tr("Hibernate"), key: "H", icon: "\u{F0717}", confirm: false, main: true, cmd: systemctl("hibernate") },
+        { id: "reboot", label: Lang.tr("Restart"), key: "R", icon: "\u{F0709}", confirm: true, main: true, cmd: systemctl("reboot") },
+        { id: "shutdown", label: Lang.tr("Shut Down"), key: "E", icon: "\u{F0425}", confirm: true, main: true, cmd: systemctl("poweroff") },
+        { id: "lock", label: Lang.tr("Lock"), key: "L", icon: "\u{F033E}", confirm: false, main: false, cmd: [home + "/.config/hypr/scripts/LockScreen.sh"] },
+        { id: "logout", label: Lang.tr("Log Out"), key: "D", icon: "\u{F0343}", confirm: true, main: false, cmd: ["hyprctl", "dispatch", "hl.dsp.exit()"] }
     ].filter(a => a.id !== "hibernate" || canHibernate)
     readonly property int mainCount: actions.filter(a => a.main).length
 
@@ -152,7 +153,7 @@ GlassPanel {
                         GlassLabel {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: 142
-                            text: big.asking ? "Appuie encore" : big.modelData.key
+                            text: big.asking ? Lang.tr("Press again") : big.modelData.key
                             color: big.asking ? panel.walRed : Qt.rgba(1, 1, 1, 0.5)
                             font.pixelSize: 11
                         }
@@ -189,7 +190,7 @@ GlassPanel {
                         Behavior on color { ColorAnimation { duration: 120 } }
                         GlassLabel {
                             anchors.centerIn: parent
-                            text: pill.modelData.icon + "  " + (pill.asking ? "Appuie encore" : pill.modelData.label)
+                            text: pill.modelData.icon + "  " + (pill.asking ? Lang.tr("Press again") : pill.modelData.label)
                             color: pill.active || pill.asking ? "#111114" : "#ffffff"
                         }
                         MouseArea {
@@ -207,7 +208,7 @@ GlassPanel {
 
             GlassLabel {
                 Layout.alignment: Qt.AlignHCenter
-                text: "Échap pour annuler" + (panel.uptime ? "  ·  " + panel.uptime.replace(/^up/, "allumé depuis") : "")
+                text: Lang.tr("Esc to cancel") + (panel.uptime ? "  ·  " + (Lang.french ? panel.uptime.replace(/^up/, "allumé depuis") : panel.uptime) : "")
                 color: Qt.rgba(1, 1, 1, 0.5)
                 font.pixelSize: 11
             }

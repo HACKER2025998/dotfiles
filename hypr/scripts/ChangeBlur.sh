@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # /* ---- 💫 https://github.com/Fadilix 💫 ---- */  ##
 # Script for changing blurs on the fly
 

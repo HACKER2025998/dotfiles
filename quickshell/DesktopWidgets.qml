@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
+import "i18n"
 
 // macOS-style desktop widgets, top left of the screen, on workspace 1 only:
 // the latest photo in ~/Pictures/Camera, the weather, the date, and Docker.
@@ -22,7 +23,8 @@ PanelWindow {
     readonly property int rowH: (bigSide - gap) / 2
     readonly property string sans: Qt.application.font.family
     readonly property string glyphs: "JetBrainsMono Nerd Font"
-    readonly property var fr: Qt.locale("fr_FR")
+    // Locale of the UI language (dates, day names).
+    readonly property var fr: Qt.locale(Lang.french ? "fr_FR" : "en_US")
 
     // ---- workspace 1 only, sliding like the workspace ----------------------
     readonly property var hyprMonitor: Hyprland.monitorFor(modelData)
@@ -211,7 +213,7 @@ PanelWindow {
                 anchors.margins: 16
                 spacing: 1
                 Text {
-                    text: photo.path ? "Photos" : "Aucune photo"
+                    text: photo.path ? Lang.tr("Photos") : Lang.tr("No photos")
                     color: "white"
                     font.family: desk.sans
                     font.pixelSize: 13
@@ -233,7 +235,7 @@ PanelWindow {
             x: desk.bigSide + desk.gap
             width: desk.wideW
             height: desk.rowH
-            onClicked: desk.run(["kitty", "--class", "weather", "--hold", "sh", "-c", "curl -s 'https://wttr.in/?lang=fr&F'"])
+            onClicked: desk.run(["kitty", "--class", "weather", "--hold", "sh", "-c", "curl -s 'https://wttr.in/?lang=" + Lang.code + "&F'"])
 
             property var wx: null
             readonly property var now: wx ? wx.current_condition[0] : null
@@ -267,7 +269,7 @@ PanelWindow {
                     for (var i = 0; i < day.hourly.length && out.length < 6; i++) {
                         var t = parseInt(day.hourly[i].time) / 100
                         if (d === 0 && t + 3 <= h) continue
-                        out.push({ label: out.length === 0 ? "Maint." : t + "h", temp: day.hourly[i].tempC,
+                        out.push({ label: out.length === 0 ? Lang.tr("Now") : (Lang.french ? t + "h" : t + ":00"), temp: day.hourly[i].tempC,
                                    icon: glyph(day.hourly[i].weatherCode, t < 6 || t >= 19) })
                     }
                 }
@@ -276,7 +278,7 @@ PanelWindow {
 
             Process {
                 id: weatherFetch
-                command: ["curl", "-s", "-m", "15", "https://wttr.in/?format=j1&lang=fr"]
+                command: ["curl", "-s", "-m", "15", "https://wttr.in/?format=j1&lang=" + Lang.code]
                 stdout: StdioCollector {
                     onStreamFinished: {
                         try { weather.wx = JSON.parse(text); weatherTimer.interval = 1800000 }
@@ -291,7 +293,7 @@ PanelWindow {
                 y: 12
                 spacing: -2
                 Text {
-                    text: weather.wx ? weather.wx.nearest_area[0].areaName[0].value : "Météo"
+                    text: weather.wx ? weather.wx.nearest_area[0].areaName[0].value : Lang.tr("Weather")
                     color: "white"
                     font.family: desk.sans
                     font.pixelSize: 13
@@ -320,7 +322,7 @@ PanelWindow {
                 }
                 Text {
                     anchors.right: parent.right
-                    text: weather.now ? weather.now.lang_fr[0].value : ""
+                    text: weather.now ? (Lang.french && weather.now.lang_fr ? weather.now.lang_fr[0].value : weather.now.weatherDesc[0].value) : ""
                     color: "white"
                     font.family: desk.sans
                     font.pixelSize: 11
@@ -328,7 +330,7 @@ PanelWindow {
                 }
                 Text {
                     anchors.right: parent.right
-                    text: weather.wx ? "H:" + weather.wx.weather[0].maxtempC + "°  B:" + weather.wx.weather[0].mintempC + "°" : ""
+                    text: weather.wx ? Lang.tr("H:") + weather.wx.weather[0].maxtempC + "°  " + Lang.tr("L:") + weather.wx.weather[0].mintempC + "°" : ""
                     color: Qt.rgba(1, 1, 1, 0.85)
                     font.family: desk.sans
                     font.pixelSize: 11
@@ -414,7 +416,7 @@ PanelWindow {
                         spacing: 1
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: ["L", "M", "M", "J", "V", "S", "D"][index]
+                            text: (Lang.french ? ["L", "M", "M", "J", "V", "S", "D"] : ["M", "T", "W", "T", "F", "S", "S"])[index]
                             color: Theme.muted
                             font.family: desk.sans
                             font.pixelSize: 9
@@ -521,7 +523,7 @@ PanelWindow {
                 }
                 Text {
                     anchors.baseline: parent.children[0].baseline
-                    text: dockerCard.daemon ? "conteneurs" : "service arrêté"
+                    text: dockerCard.daemon ? Lang.tr("containers") : Lang.tr("service stopped")
                     color: Theme.muted
                     font.family: desk.sans
                     font.pixelSize: 11
@@ -535,8 +537,8 @@ PanelWindow {
                 visible: dockerCard.daemon
                 Repeater {
                     model: [
-                        { label: "actifs", n: dockerCard.up, c: "#30d158" },
-                        { label: "éteints", n: dockerCard.total - dockerCard.up - dockerCard.paused, c: "#8e8e93" }
+                        { label: Lang.tr("running"), n: dockerCard.up, c: "#30d158" },
+                        { label: Lang.tr("stopped"), n: dockerCard.total - dockerCard.up - dockerCard.paused, c: "#8e8e93" }
                     ]
                     delegate: Row {
                         required property var modelData

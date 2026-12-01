@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # /* ---- 💫 https://github.com/Fadilix 💫 ---- */  ##
 # Rofi Emoticons. Not my own. Cant remember the source
 

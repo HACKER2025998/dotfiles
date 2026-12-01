@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # /* ---- 💫 https://github.com/Fadilix 💫 ---- */
 # This script for selecting wallpapers (SUPER W)
 

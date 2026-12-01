@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[fr]=Réglages
+GenericName=System Settings
+GenericName[fr]=Réglages du système
+Comment=Wi-Fi, Bluetooth, sound, display, battery, sleep, appearance, latto bar, keyboard, keybinds
+Comment[fr]=Wi-Fi, Bluetooth, son, écran, batterie, veille, apparence, barre latto, clavier, raccourcis
+Keywords=settings;réglages;parametres;paramètres;preferences;hyprland;latto;wifi;bluetooth;son;batterie;veille;hibernation;theme;raccourcis;
+Icon=preferences-system
+Exec=sh -c "exec \\"\\$HOME/.config/quickshell/scripts/hyprsettings.sh\\""
+Terminal=false
+Categories=Settings;System;
+StartupWMClass=hyprsettings-latto

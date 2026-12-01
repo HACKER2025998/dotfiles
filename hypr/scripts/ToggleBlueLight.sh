@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 isBlueLightActive=$(ps -a | grep -c "hyprsunset")
 

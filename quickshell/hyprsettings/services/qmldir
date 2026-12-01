@@ -1,0 +1,5 @@
+singleton Sh 1.0 Sh.qml
+singleton Hypr 1.0 Hypr.qml
+singleton Power 1.0 Power.qml
+singleton BarLayout 1.0 BarLayout.qml
+singleton LattoConfig 1.0 LattoConfig.qml

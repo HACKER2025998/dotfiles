@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell
 import "../../latto-island/services"
 import "../../latto-island/theme"
+import "../../i18n"
 
 Column {
     id: root
@@ -17,7 +18,7 @@ Column {
         }
         Text {
             width: parent.width - 24
-            text: "Volume"
+            text: Lang.tr("Volume")
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 13
@@ -26,7 +27,7 @@ Column {
     }
     Text {
         width: parent.width
-        text: Audio.sink ? (Audio.sink.description || Audio.sink.name || "Audio output") : "No output device"
+        text: Audio.sink ? (Audio.sink.description || Audio.sink.name || Lang.tr("Audio output")) : Lang.tr("No output device")
         elide: Text.ElideRight
         color: Theme.textSecondary
         font.family: Theme.fontFamily
@@ -80,7 +81,7 @@ Column {
     BarButton {
         width: parent.width
         icon: Audio.muted ? "volumeOff" : "volume"
-        text: Audio.muted ? "Unmute output" : "Mute output"
+        text: Audio.muted ? Lang.tr("Unmute output") : Lang.tr("Mute output")
         active: Audio.muted
         enabled: !!(Audio.sink && Audio.sink.audio)
         onClicked: Audio.toggleMute()
@@ -89,14 +90,14 @@ Column {
         width: parent.width
         visible: Audio.hasMicrophone
         icon: "mic"
-        text: Audio.microphoneMuted ? "Unmute microphone" : "Mute microphone"
+        text: Audio.microphoneMuted ? Lang.tr("Unmute microphone") : Lang.tr("Mute microphone")
         active: Audio.microphoneMuted
         onClicked: Audio.toggleMicrophone()
     }
     BarButton {
         width: parent.width
         icon: "settings"
-        text: "Sound settings"
+        text: Lang.tr("Sound settings")
         onClicked: Quickshell.execDetached(["pavucontrol"])
     }
 }

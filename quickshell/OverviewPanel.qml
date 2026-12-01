@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
+import "i18n"
 
 // Overview of every workspace and its windows (SUPER+SHIFT+A, qs ipc call overview toggle).
 // Click a window: go to it. Click a workspace: go there. Drag a window onto another
@@ -234,7 +235,7 @@ PanelWindow {
                 Text {
                     anchors.fill: parent
                     visible: !search.text
-                    text: "Rechercher une app ouverte…"
+                    text: Lang.tr("Search open apps…")
                     color: Qt.rgba(ov.fg.r, ov.fg.g, ov.fg.b, 0.4)
                     font.pixelSize: 15
                 }
@@ -265,7 +266,7 @@ PanelWindow {
                 anchors.right: parent.right; anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !!ov.query
-                text: ov.matchCount === 0 ? "aucune" : ov.matchCount + (ov.matchCount > 1 ? " fenêtres" : " fenêtre")
+                text: ov.matchCount === 0 ? Lang.tr("none") : ov.matchCount === 1 ? Lang.tr("1 window") : Lang.trf("%1 windows", ov.matchCount)
                 color: ov.matchCount === 0 ? Theme.red : Qt.rgba(ov.fg.r, ov.fg.g, ov.fg.b, 0.6)
                 font.pixelSize: 12
             }
@@ -274,7 +275,7 @@ PanelWindow {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom; anchors.bottomMargin: 18
-            text: "Clic : aller   ·   Glisser une fenêtre sur un bureau : la déplacer   ·   Entrée : ouvrir   ·   1-9 : bureau   ·   Échap : fermer"
+            text: Lang.tr("Click: go   ·   Drag a window onto a desktop: move it   ·   Enter: open   ·   1-9: desktop   ·   Esc: close")
             color: Qt.rgba(ov.fg.r, ov.fg.g, ov.fg.b, 0.45)
             font.pixelSize: 12
         }
@@ -470,8 +471,8 @@ PanelWindow {
                     Text {
                         anchors.top: parent.bottom; anchors.topMargin: 8
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: tile.modelData.isNew ? "Nouveau bureau"
-                            : "Bureau " + tile.modelData.name + (tile.modelData.windows.length
+                        text: tile.modelData.isNew ? Lang.tr("New desktop")
+                            : Lang.trf("Desktop %1", tile.modelData.name) + (tile.modelData.windows.length
                                 ? "  ·  " + tile.modelData.windows.length : "")
                         color: tile.isActive ? ov.accent : Qt.rgba(ov.fg.r, ov.fg.g, ov.fg.b, 0.8)
                         font.pixelSize: 13

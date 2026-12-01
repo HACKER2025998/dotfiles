@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # /* ---- 💫 https://github.com/Fadilix 💫 ---- */  ##
 # Airplane Mode. Turning on or off all wifi using rfkill.
 

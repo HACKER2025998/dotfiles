@@ -1,0 +1,20 @@
+{
+ "Changing language…": "Changement de langue…",
+ "Language & Region": "Langue et région",
+ "The language of Settings, the bar, the panels and your apps. Keyboard layouts are on the Keyboard page.": "La langue des Réglages, de la barre, des panneaux et de tes applications. Les dispositions de clavier sont dans la page Clavier.",
+ "This language is not installed on the system and could not be added.": "Cette langue n'est pas installée sur le système et n'a pas pu être ajoutée.",
+ "Your language changed, but not the login screen's (password refused).": "Ta langue a changé, mais pas celle de l'écran de connexion (mot de passe refusé).",
+ "The language could not be changed.": "La langue n'a pas pu être changée.",
+ "Done. Apps that are already open switch the next time you open them, or after you log out.": "C'est fait. Les applications déjà ouvertes changeront à leur prochaine ouverture, ou après une déconnexion.",
+ "Display language": "Langue d'affichage",
+ "English": "Anglais",
+ "French": "Français",
+ "Also for the login screen and other users": "Aussi pour l'écran de connexion et les autres utilisateurs",
+ "Changes the system language too (password asked).": "Change aussi la langue du système (mot de passe demandé).",
+ "Now: %1": "Actuellement : %1",
+ "Keyboard": "Clavier",
+ "Keyboard layouts": "Dispositions de clavier",
+ "Every layout and variant is available: AZERTY, QWERTY, QWERTZ, Arabic, Russian…": "Toutes les dispositions et variantes sont disponibles : AZERTY, QWERTY, QWERTZ, arabe, russe…",
+ "Dates and times follow the language. The time zone is on the Date & Time page.": "Les dates et heures suivent la langue. Le fuseau horaire est dans la page Date et heure.",
+ "Style": "Style"
+}

@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
+import "i18n"
 
 // Sound choice before a screen recording. Opened by hypr/scripts/ScreenRecord.sh
 // (SUPER+ALT+S or the bar's record button) with: qs ipc call record open
@@ -13,10 +14,10 @@ GlassPanel {
     readonly property string stateFile: Quickshell.env("HOME") + "/.cache/screenrecord-audio"
     property string lastId: "system"
     readonly property var choices: [
-        { id: "system", label: "Son du PC", hint: "S", icon: "\u{F057E}" },
-        { id: "mic", label: "Micro", hint: "M", icon: "\u{F036C}" },
-        { id: "both", label: "PC + micro", hint: "D", icon: "\u{F057E} \u{F036C}" },
-        { id: "none", label: "Sans son", hint: "A", icon: "\u{F075F}" }
+        { id: "system", label: Lang.tr("Computer sound"), hint: "S", icon: "\u{F057E}" },
+        { id: "mic", label: Lang.tr("Microphone"), hint: "M", icon: "\u{F036C}" },
+        { id: "both", label: Lang.tr("Computer + mic"), hint: "D", icon: "\u{F057E} \u{F036C}" },
+        { id: "none", label: Lang.tr("No sound"), hint: "A", icon: "\u{F075F}" }
     ]
 
     cardWidth: 36 + choices.length * 128 + (choices.length - 1) * 12
@@ -69,9 +70,9 @@ GlassPanel {
 
         RowLayout {
             Layout.fillWidth: true
-            GlassLabel { text: "Enregistrer l'écran"; color: panel.walForeground; font.pixelSize: 15; font.bold: true }
+            GlassLabel { text: Lang.tr("Record the screen"); color: panel.walForeground; font.pixelSize: 15; font.bold: true }
             Item { Layout.fillWidth: true }
-            GlassLabel { text: "Quel son ?  ·  Échap pour annuler"; color: panel.walMuted; font.pixelSize: 11 }
+            GlassLabel { text: Lang.tr("Which sound?  ·  Esc to cancel"); color: panel.walMuted; font.pixelSize: 11 }
         }
 
         Item {

@@ -18,6 +18,7 @@ CONFIG_FILES=(
   "lazydocker/config.yml:.config/lazydocker/config.yml"
   "applications/docker-manager.desktop:.local/share/applications/docker-manager.desktop"
   "applications/yt-dlp-gui.desktop:.local/share/applications/yt-dlp-gui.desktop"
+  "applications/hyprsettings-latto.desktop:.local/share/applications/hyprsettings-latto.desktop"
   "gtk/gtk-3.0/settings.ini:.config/gtk-3.0/settings.ini"
   "gtk/gtk-4.0/settings.ini:.config/gtk-4.0/settings.ini"
 )
@@ -50,6 +51,7 @@ MANAGED_PATHS+=(
   .config/lazydocker/config.yml
   .local/share/applications/docker-manager.desktop
   .local/share/applications/yt-dlp-gui.desktop
+  .local/share/applications/hyprsettings-latto.desktop
   .config/gtk-3.0/settings.ini
   .config/gtk-4.0/settings.ini
   .local/share/icons/default           # cursor theme
@@ -65,7 +67,7 @@ SYNC_EXCLUDES=(
   '*.bak*' '*.tgz' 'assets/' '*usage*.json' 'app_frecency.json' 'qml_color.json'
   'current.json' 'latto-island/demo/' 'latto-island/bin/latto-agent' '.latto-install-*'
   '.initial_startup_done' 'active_monitor_profile.lua' 'active_animations.lua'
-  'touchpad.status' 'swipe-watch' 'node_modules/' '/plugins/' 'latto-island/bin/latto-agent' '.cache/' 'wallpaper_effects/'
+  'user_settings.lua' 'user_binds.lua' 'touchpad.status' 'swipe-watch' 'node_modules/' '/plugins/' 'latto-island/bin/latto-agent' '.cache/' 'wallpaper_effects/'
 )
 
 # Packages needed to run this Hyprland setup, and nothing else.
@@ -80,7 +82,7 @@ PACKAGES_LOOK=(
 PACKAGES_TOOLS=(
   kitty dolphin grim slurp swappy wl-clipboard cliphist brightnessctl playerctl gpu-screen-recorder
   pamixer libpulse wireplumber network-manager-applet bluez bluez-utils blueman
-  pavucontrol jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils
+  pavucontrol nwg-look nwg-displays jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils
   yt-dlp ffmpeg deno python-mutagen
 )
 PACKAGES_APPS=(neovim tmux yazi cava git ripgrep fd unzip starship lsd go upower lazydocker)
@@ -157,9 +159,10 @@ confirm() {
   [[ $answer =~ ^[Yy] ]]
 }
 
+# Used by backup.sh and restore.sh: they work on every supported distribution
+# (only the package removal in restore.sh is Arch-specific).
 require_arch() {
   [ "$EUID" -ne 0 ] || die "Run this as your normal user, not root. It asks for sudo when needed."
-  command -v pacman >/dev/null 2>&1 || die "This setup is for Arch Linux (pacman not found)."
 }
 
 is_installed() { pacman -Qq "$1" >/dev/null 2>&1; }

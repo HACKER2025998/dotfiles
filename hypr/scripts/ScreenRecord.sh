@@ -5,6 +5,7 @@
 # Before that, a centered panel asks for the sound: PC, mic, both or none.
 # Video in ~/Videos/Recordings (mp4, 60 fps). Recording a screen
 # keeps everything shown on it, so switching workspaces stays in the video.
+. "$HOME/.config/quickshell/i18n/lang.sh"
 
 dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Recordings"
 pidf="${XDG_RUNTIME_DIR:-/tmp}/screenrecord.pid"
@@ -28,7 +29,7 @@ none) audio=() ;;
 esac
 
 if ! command -v gpu-screen-recorder >/dev/null; then
-	notify-send -u critical "Enregistrement d'écran" "gpu-screen-recorder n'est pas installé : sudo pacman -S gpu-screen-recorder"
+	notify-send -u critical "$(t "Screen recording" "Enregistrement d'écran")" "$(t "gpu-screen-recorder is not installed" "gpu-screen-recorder n'est pas installé")"
 	exit 1
 fi
 
@@ -55,12 +56,12 @@ wait $!
 rm -f "$pidf"
 
 if [ -s "$file" ]; then
-	act=$(notify-send -a "Enregistrement d'écran" -i video-x-generic -A open=Ouvrir -A folder="Dossier" \
-		"Vidéo enregistrée" "$(basename "$file")")
+	act=$(notify-send -a "$(t "Screen recording" "Enregistrement d'écran")" -i video-x-generic -A open="$(t Open Ouvrir)" -A folder="$(t Folder Dossier)" \
+		"$(t "Video saved" "Vidéo enregistrée")" "$(basename "$file")")
 	case "$act" in
 	open) xdg-open "$file" ;;
 	folder) xdg-open "$dir" ;;
 	esac
 else
-	notify-send -u critical "Enregistrement d'écran" "Échec : $(tail -n 3 "${XDG_RUNTIME_DIR:-/tmp}/screenrecord.log")"
+	notify-send -u critical "$(t "Screen recording" "Enregistrement d'écran")" "$(t "Failed:" "Échec :") $(tail -n 3 "${XDG_RUNTIME_DIR:-/tmp}/screenrecord.log")"
 fi

@@ -545,6 +545,7 @@ hl.bind("SUPER + C", focus_or_launch({ "code", "code-oss", "com.microsoft.vscode
 hl.bind("SUPER + CTRL + C", hl.dsp.exec_cmd("code"), { description = "Apps: New VS Code window" })
 hl.bind("ALT + R", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ToggleBlueLight.sh"), { description = "System: Toggle blue light filter" })
 hl.bind("SUPER + Y", hl.dsp.exec_cmd("$HOME/.config/quickshell/scripts/ytdl.sh"), { description = "Apps: yt-dlp music downloader" })
+hl.bind("SUPER + CTRL + S", hl.dsp.exec_cmd("$HOME/.config/quickshell/scripts/hyprsettings.sh"), { description = "Apps: Réglages (HyprSettingsLatto)" })
 hl.bind("SUPER + ALT + Y", hl.dsp.exec_cmd("$HOME/.config/hypr/UserScripts/toggle_pointers.sh"), { description = "System: Toggle pointer" })
 hl.bind(
 	"XF86KbdBrightnessDown",
@@ -568,7 +569,7 @@ hl.bind("SUPER + SHIFT + F6", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/Screen
 hl.bind("SUPER + CTRL + F6", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ScreenShot.sh --in5"), { description = "Screenshots: In 5 seconds" })
 hl.bind("SUPER + ALT + F6", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ScreenShot.sh --in10"), { description = "Screenshots: In 10 seconds" })
 hl.bind("ALT + F6", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/ScreenShot.sh --active"), { description = "Screenshots: Active window" })
-hl.bind("SUPER + A", hl.dsp.exec_cmd("/usr/bin/pypr-client toggle term"), { description = "Apps: Dropdown terminal" })
+hl.bind("SUPER + A", hl.dsp.exec_cmd("pypr-client toggle term"), { description = "Apps: Dropdown terminal" })
 hl.bind("SUPER + N", hl.dsp.exec_cmd("pypr toggle_special minimized"), { description = "Windows: Minimize / restore window" })
 hl.bind("SUPER + SHIFT + N", hl.dsp.workspace.toggle_special("minimized"), { description = "Windows: Show minimized windows" })
 hl.bind("SUPER + SHIFT + Z", hl.dsp.exec_cmd("pypr zoom ++0.5"), { description = "System: Zoom in" })

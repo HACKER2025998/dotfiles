@@ -2,7 +2,9 @@
 Type=Application
 Name=yt-dlp
 GenericName=Music downloader
+GenericName[fr]=Téléchargeur de musique
 Comment=Paste a YouTube link, pick MP3, M4A, Opus or FLAC, and save it to ~/Music
+Comment[fr]=Colle un lien YouTube, choisis MP3, M4A, Opus ou FLAC, et enregistre dans ~/Music
 Keywords=youtube;ytdl;download;music;mp3;audio;chanson;musique;telecharger;
 Icon=youtube-dl
 Exec=sh -c "exec \\"\\$HOME/.config/quickshell/scripts/ytdl.sh\\""

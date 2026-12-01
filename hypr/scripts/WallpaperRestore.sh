@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Restore last wallpaper at login (picker symlink, else fallback image).
 cur="$HOME/Pictures/wallpapers/Downloaded/walls/current"
 fallback="$HOME/.config/hypr/wallpaper_effects/.wallpaper_current"

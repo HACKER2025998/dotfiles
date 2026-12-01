@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Installs this Hyprland setup: the packages it needs, then the configs.
-# Your current configs are backed up first; restore.sh puts them back.
+# Works on Arch / Omarchy / EndeavourOS / CachyOS, Fedora, Debian / Ubuntu / Mint
+# / Pop!_OS, and NixOS. Your current configs are backed up first; restore.sh puts
+# them back.
 #
 #   ./install.sh                 interactive install
 #   ./install.sh --dry-run       show what would happen, change nothing
@@ -11,6 +13,8 @@
 
 set -euo pipefail
 source "$(dirname "$(readlink -f "$0")")/lib/common.sh"
+source "$DOTFILES_DIR/lib/packages.sh"
+source "$DOTFILES_DIR/lib/distro.sh"
 
 SKIP_PACKAGES=0 WITH_ZSH=ask WITH_KDE_PORTAL=ask
 for arg in "$@"; do
@@ -20,7 +24,7 @@ for arg in "$@"; do
     --skip-packages) SKIP_PACKAGES=1 ;;
     --with-zsh) WITH_ZSH=1 ;;
     --with-kde-portal) WITH_KDE_PORTAL=1 ;;
-    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) die "Unknown option: $arg (see --help)" ;;
   esac
 done
@@ -72,11 +76,61 @@ install_packages() {
   if [ "$DRY_RUN" = 1 ]; then info "would install ${#added[@]} packages"; else ok "installed ${#added[@]} packages"; fi
 }
 
+# Fedora, Debian/Ubuntu: the distribution's packages from lib/packages.sh, then
+# what it lacks, built or downloaded from upstream.
+install_packages_other() {
+  prepare_repos
+  resolve_packages
+  local missing=() p
+  for p in "${RESOLVED_PKGS[@]}"; do pkg_installed "$p" || missing+=("$p"); done
+  if [ ${#missing[@]} -eq 0 ]; then
+    ok "all ${#RESOLVED_PKGS[@]} packages already installed"
+  else
+    info "${#missing[@]} to install, $((${#RESOLVED_PKGS[@]} - ${#missing[@]})) already here"
+    columns "${missing[@]}"
+    pkg_install "${missing[@]}"
+  fi
+  local extra
+  for extra in "${RESOLVED_EXTRAS[@]}"; do
+    if declare -F "install_extra_$extra" >/dev/null; then
+      "install_extra_$extra" && ok "$extra" || warn "$extra could not be installed"
+    fi
+  done
+}
+
+# Services the bar and Settings talk to.
 check_system_services() {
-  is_installed pipewire-pulse || warn "pipewire-pulse is missing: volume keys and the volume slider need it (sudo pacman -S pipewire-pulse)"
-  is_installed networkmanager || warn "NetworkManager is missing: the network tile needs it"
-  systemctl is-enabled NetworkManager >/dev/null 2>&1 || info "NetworkManager is not enabled: sudo systemctl enable --now NetworkManager"
-  systemctl is-enabled bluetooth >/dev/null 2>&1 || info "Bluetooth is not enabled: sudo systemctl enable --now bluetooth"
+  [ "$DISTRO_FAMILY" = nixos ] && return
+  local unit
+  for unit in NetworkManager bluetooth upower; do
+    systemctl list-unit-files "$unit.service" >/dev/null 2>&1 || continue
+    systemctl is-enabled "$unit" >/dev/null 2>&1 && continue
+    if confirm "Enable $unit (needed by the bar and Settings)?" y; then
+      run sudo systemctl enable --now "$unit" && ok "$unit enabled"
+    fi
+  done
+}
+
+# After the copy: does Hyprland accept the config, and is every program the
+# desktop starts on this machine?
+verify_install() {
+  [ "$DRY_RUN" = 1 ] && { info "would check the Hyprland config and the programs"; return; }
+  local hyprland="" out
+  hyprland=$(command -v Hyprland || command -v hyprland || true)
+  if [ -n "$hyprland" ]; then
+    out=$("$hyprland" --verify-config 2>&1 | tail -20 || true)
+    if grep -q 'config ok' <<<"$out"; then ok "Hyprland config: ok"
+    else warn "Hyprland reports config errors:"; printf '%s\n' "$out" | sed 's/^/           /'; fi
+  else
+    warn "Hyprland is not installed"
+  fi
+  local missing=() cmd
+  for cmd in hyprctl qs awww awww-daemon hypridle hyprlock hyprsunset kitty jq pypr wl-paste cliphist grim slurp \
+             nmcli brightnessctl wpctl python3 theme latto; do
+    command -v "$cmd" >/dev/null 2>&1 || [ -x "$HOME/.local/bin/$cmd" ] || [ -x "/usr/local/bin/$cmd" ] || missing+=("$cmd")
+  done
+  if [ ${#missing[@]} -eq 0 ]; then ok "every program the desktop uses is here"
+  else warn "missing: ${missing[*]}"; info "the desktop still starts; the parts that need these will not work"; fi
 }
 
 # --- configs ------------------------------------------------------------------
@@ -169,7 +223,11 @@ apply_theme() {
 }
 
 install_zsh() {
-  install_packages "${PACKAGES_ZSH[@]}"
+  case $DISTRO_FAMILY in
+    arch) install_packages "${PACKAGES_ZSH[@]}" ;;
+    fedora|debian) pkg_install zsh zoxide fzf lsd ;;
+    nixos) info "NixOS: add zsh zoxide fzf lsd to environment.systemPackages" ;;
+  esac
   if [ ! -d "$HOME/.oh-my-zsh" ]; then
     run git clone --depth 1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
   fi
@@ -184,10 +242,14 @@ install_zsh() {
 # --- main ---------------------------------------------------------------------
 
 main() {
-  require_arch
+  [ "$EUID" -ne 0 ] || die "Run this as your normal user, not root. It asks for sudo when needed."
+  detect_distro
+  [ "$DISTRO_FAMILY" != unknown ] || die "Unsupported system ($DISTRO_NAME). Supported: Arch/Omarchy, Fedora, Debian/Ubuntu, NixOS."
   title "Hyprland dotfiles" "install"
   [ "$DRY_RUN" = 1 ] && { printf '\n'; warn "Dry run. Nothing will be changed."; }
   printf '\n'
+  para "System: $DISTRO_NAME"
+  [ "$IS_OMARCHY" = 1 ] && para "Omarchy: its Hyprland and shell configs are backed up, then replaced."
   para "Installs the packages this desktop needs, backs up your current"
   para "configs, then puts these in ~/.config (plus Dolphin's settings):"
   printf '\n'
@@ -204,10 +266,20 @@ main() {
   fi
 
   if [ "$SKIP_PACKAGES" = 0 ]; then
-    section "Packages"
-    ensure_yay
-    install_packages "${PACKAGES_DESKTOP[@]}" "${PACKAGES_LOOK[@]}" "${PACKAGES_TOOLS[@]}" "${PACKAGES_APPS[@]}"
-    [ "$WITH_KDE_PORTAL" = 1 ] && install_packages "${PACKAGES_KDE_PORTAL[@]}"
+    section "Packages ($DISTRO_FAMILY)"
+    case $DISTRO_FAMILY in
+      arch)
+        ensure_yay
+        install_packages "${PACKAGES_DESKTOP[@]}" "${PACKAGES_LOOK[@]}" "${PACKAGES_TOOLS[@]}" "${PACKAGES_APPS[@]}"
+        [ "$WITH_KDE_PORTAL" = 1 ] && install_packages "${PACKAGES_KDE_PORTAL[@]}"
+        ;;
+      fedora|debian)
+        install_packages_other
+        ;;
+      nixos)
+        nixos_setup
+        ;;
+    esac
     check_system_services
   fi
 
@@ -231,14 +303,19 @@ main() {
   [ "$WITH_ZSH" = 1 ] && install_zsh
   apply_theme
 
+  section "Check"
+  verify_install
+
   section "Done"
   if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ "$DRY_RUN" = 0 ]; then
     hyprctl reload >/dev/null 2>&1 && ok "Hyprland reloaded"
     "$HOME/.config/hypr/scripts/Refresh.sh" >/dev/null 2>&1 && ok "panels restarted"
   else
-    info "Log in to Hyprland to start using it."
+    info "Log out, pick Hyprland on the login screen, and log in."
+    if [ "$DRY_RUN" = 0 ] && confirm "Reboot now?" n; then sudo systemctl reboot; fi
   fi
   printf '\n'
+  para "Super+Ctrl+S  Settings (Wi-Fi, sound, battery, sleep, look, bar, keybinds, language…)"
   para "Super+F1      every keybind"
   para "Super+D       app launcher"
   para "Super+Shift+T themes"

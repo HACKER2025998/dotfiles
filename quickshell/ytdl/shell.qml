@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
+import "i18n"
 
 // Small yt-dlp window: paste a link, pick an audio format, follow the progress.
 // Files go to ~/Music. Opened by ../scripts/ytdl.sh (SUPER+Y or the "yt-dlp" launcher entry).
@@ -19,10 +20,10 @@ ShellRoot {
     readonly property string stateFile: home + "/.cache/yt-dlp-gui.format"
 
     readonly property var formats: [
-        { id: "mp3", name: "MP3", note: "lu partout" },
-        { id: "m4a", name: "M4A", note: "Apple, léger" },
-        { id: "opus", name: "Opus", note: "le plus fidèle" },
-        { id: "flac", name: "FLAC", note: "gros fichier" }
+        { id: "mp3", name: "MP3", note: "plays everywhere" },
+        { id: "m4a", name: "M4A", note: "Apple, small" },
+        { id: "opus", name: "Opus", note: "best quality" },
+        { id: "flac", name: "FLAC", note: "large file" }
     ]
     property int format: 0
     // Cover art in opus/flac files needs python-mutagen.
@@ -55,7 +56,7 @@ ShellRoot {
         if (busy) return
         if (!validUrl(url)) {
             state = "error"
-            errorText = url === "" ? "Colle d'abord un lien." : "Ce n'est pas un lien (il doit commencer par https://)."
+            errorText = url === "" ? Lang.tr("Paste a link first.") : Lang.tr("That is not a link (it must start with https://).")
             return
         }
         var fmt = formats[format].id
@@ -71,7 +72,7 @@ ShellRoot {
             cmd.push("--embed-thumbnail", "--convert-thumbnails", "jpg")
         cmd.push("--", url)
 
-        state = "busy"; title = "Recherche de la vidéo…"; stage = "Connexion à YouTube"
+        state = "busy"; title = Lang.tr("Looking up the video…"); stage = Lang.tr("Connecting to YouTube")
         detail = ""; errorText = ""; lastFile = ""; progress = -1
         index = 1; count = 1; saved = 0; cancelled = false
         job.command = cmd
@@ -93,20 +94,20 @@ ShellRoot {
             index = parseInt(p[1]) || 1
             count = parseInt(p[2]) || 1
             title = p.slice(3).join("|")
-            stage = "Téléchargement"; progress = 0; detail = ""
+            stage = Lang.tr("Downloading"); progress = 0; detail = ""
         } else if (p[0] === "@P") {
             var pct = parseFloat(p[1])
             progress = isNaN(pct) ? -1 : pct / 100
-            stage = "Téléchargement"
+            stage = Lang.tr("Downloading")
             var eta = clean(p[4])
-            detail = [clean(p[2]), clean(p[3]), eta ? "reste " + eta : ""].filter(s => s).join("  ·  ")
+            detail = [clean(p[2]), clean(p[3]), eta ? Lang.trf("%1 left", eta) : ""].filter(s => s).join("  ·  ")
         } else if (p[0] === "@C") {
             if (p[1] === "MoveFiles") return
             progress = -1; detail = ""
-            stage = p[1] === "ExtractAudio" ? "Conversion en " + formats[format].name
-                  : p[1] === "ThumbnailsConvertor" ? "Préparation de la pochette"
-                  : p[1] === "EmbedThumbnail" ? "Ajout de la pochette"
-                  : "Finalisation"
+            stage = p[1] === "ExtractAudio" ? Lang.trf("Converting to %1", formats[format].name)
+                  : p[1] === "ThumbnailsConvertor" ? Lang.tr("Preparing the cover")
+                  : p[1] === "EmbedThumbnail" ? Lang.tr("Adding the cover")
+                  : Lang.tr("Finishing")
         } else if (p[0] === "@F") {
             lastFile = p.slice(1).join("|")
             saved += 1
@@ -122,14 +123,14 @@ ShellRoot {
             input.text = ""
         } else {
             state = "error"
-            if (errorText === "") errorText = "yt-dlp s'est arrêté (code " + code + ")."
+            if (errorText === "") errorText = Lang.trf("yt-dlp stopped (code %1).", code)
         }
         if (window.visible) return
         // Window closed meanwhile: report, then leave.
         if (!cancelled)
             Quickshell.execDetached(["notify-send", "-a", "yt-dlp", "-i", "youtube-dl",
-                state === "done" ? "Musique téléchargée" : "Échec du téléchargement",
-                state === "done" ? (saved > 1 ? saved + " fichiers dans " + shortDir() : fileName(lastFile)) : errorText])
+                state === "done" ? Lang.tr("Music downloaded") : Lang.tr("Download failed"),
+                state === "done" ? (saved > 1 ? Lang.trf("%1 files in %2", saved, shortDir()) : fileName(lastFile)) : errorText])
         quit()
     }
 
@@ -301,7 +302,7 @@ ShellRoot {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Label { text: "Télécharger une chanson"; font.pixelSize: 16; font.bold: true }
+                        Label { text: Lang.tr("Download a song"); font.pixelSize: 16; font.bold: true }
                         Label { text: "yt-dlp  →  " + app.shortDir(); color: theme.muted; font.pixelSize: 11 }
                     }
                 }
@@ -340,13 +341,13 @@ ShellRoot {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: !input.text
-                                text: "Colle le lien YouTube ici"
+                                text: Lang.tr("Paste the YouTube link here")
                                 color: theme.muted
                             }
                         }
                         Button {
                             visible: !app.busy
-                            text: input.text ? "\u{F0156}" : "Coller"
+                            text: input.text ? "\u{F0156}" : Lang.tr("Paste")
                             onClicked: {
                                 if (input.text) input.text = ""
                                 else input.paste()
@@ -381,7 +382,7 @@ ShellRoot {
                                 anchors.centerIn: parent
                                 spacing: 2
                                 Label { anchors.horizontalCenter: parent.horizontalCenter; text: chip.modelData.name; font.bold: true; color: chip.active ? theme.accent : theme.fg }
-                                Label { anchors.horizontalCenter: parent.horizontalCenter; text: chip.modelData.note; color: theme.muted; font.pixelSize: 10 }
+                                Label { anchors.horizontalCenter: parent.horizontalCenter; text: Lang.tr(chip.modelData.note); color: theme.muted; font.pixelSize: 10 }
                             }
                             MouseArea {
                                 id: chipArea
@@ -408,7 +409,7 @@ ShellRoot {
                         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "\u{F01DA}"; color: theme.muted; font.pixelSize: 28 }
                         Label {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: app.cancelled ? "Téléchargement annulé" : "Prêt"
+                            text: app.cancelled ? Lang.tr("Download cancelled") : Lang.tr("Ready")
                             color: theme.muted
                         }
                     }
@@ -431,8 +432,8 @@ ShellRoot {
                                 Layout.fillWidth: true
                                 font.bold: true
                                 elide: Text.ElideRight
-                                text: app.state === "done" ? (app.saved > 1 ? app.saved + " fichiers ajoutés" : "Ajouté à ta musique")
-                                    : app.state === "error" ? "Impossible de télécharger"
+                                text: app.state === "done" ? (app.saved > 1 ? Lang.trf("%1 files added", app.saved) : Lang.tr("Added to your music"))
+                                    : app.state === "error" ? Lang.tr("Could not download")
                                     : app.stage
                             }
                             Label {
@@ -504,15 +505,15 @@ ShellRoot {
                     Layout.fillWidth: true
                     spacing: 8
                     Button {
-                        text: "\u{F0770}  Dossier"
+                        text: "\u{F0770}  " + Lang.tr("Folder")
                         onClicked: Quickshell.execDetached(["xdg-open", app.musicDir])
                     }
                     Item { Layout.fillWidth: true }
-                    Label { text: "Tab : format"; color: theme.muted; font.pixelSize: 10; visible: !app.busy }
+                    Label { text: Lang.tr("Tab: format"); color: theme.muted; font.pixelSize: 10; visible: !app.busy }
                     Button {
                         primary: !app.busy
                         implicitWidth: 170
-                        text: app.busy ? "Annuler" : "\u{F01DA}  Télécharger"
+                        text: app.busy ? Lang.tr("Cancel") : "\u{F01DA}  " + Lang.tr("Download")
                         onClicked: app.busy ? app.cancel() : app.start()
                     }
                 }

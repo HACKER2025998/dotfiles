@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Usage: WallpaperSync.sh OUTPUT
 # Puts the current wallpaper on a screen that was just plugged in or switched back on
 # (projection): awww shows nothing, or an old picture, on it otherwise.

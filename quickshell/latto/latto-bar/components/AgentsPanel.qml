@@ -2,6 +2,7 @@ import QtQuick
 import "../../latto-island/services"
 import "../../latto-island/theme"
 import "../../latto-island/components" as Latto
+import "../../i18n"
 
 Item {
     id: root
@@ -21,7 +22,7 @@ Item {
     function projectName(session) {
         const prefix = agentName(session) + " · ";
         return (session.project || "").startsWith(prefix)
-            ? session.project.slice(prefix.length) : session.project || "Untitled project";
+            ? session.project.slice(prefix.length) : session.project || Lang.tr("Untitled project");
     }
     function shortId(session) {
         let id = session.id || "";
@@ -35,7 +36,7 @@ Item {
         width: parent.width
         spacing: 6
         Text {
-            text: "Agent activity"
+            text: Lang.tr("Agent activity")
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 14
@@ -114,7 +115,7 @@ Item {
             Text {
                 x: 50; y: 33
                 width: parent.width - x - 12
-                text: card.waiting ? "Needs your input" : card.modelData.detail || "Working"
+                text: card.waiting ? Lang.tr("Needs your input") : card.modelData.detail || Lang.tr("Working")
                 elide: Text.ElideRight
                 color: card.waiting ? Theme.orange : Theme.textSecondary
                 font.family: Theme.fontFamily
@@ -142,7 +143,7 @@ Item {
     Text {
         anchors.centerIn: list
         visible: root.sessions.length === 0
-        text: "No agents running"
+        text: Lang.tr("No agents running")
         color: Theme.textTertiary
         font.family: Theme.fontFamily
         font.pixelSize: 12

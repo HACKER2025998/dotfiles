@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "../../latto-island/services"
 import "../../latto-island/theme"
+import "../../i18n"
 
 // iOS 27 battery, "Percentage On": a solid rounded pill with the number cut
 // out of it in heavy type, and a small rounded cap. On the dark bar the pill
@@ -132,8 +133,8 @@ Item {
         id: tip
         parent: root
         visible: pointer.containsMouse
-        text: "Batterie " + root.pct + "% · " + ({ "Charging": "En charge", "Discharging": "Sur batterie",
-            "Full": "Chargée", "Not charging": "Branchée (charge en pause)" }[Battery.status] || Battery.status)
+        text: Lang.trf("Battery %1% · ", root.pct) + Lang.tr(({ "Charging": "Charging", "Discharging": "On battery",
+            "Full": "Charged", "Not charging": "Plugged in (charging paused)" })[Battery.status] || Battery.status)
             + (root.timeInfo ? "\n" + root.timeInfo : "")
         delay: 500
         timeout: 6000

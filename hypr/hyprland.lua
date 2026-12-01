@@ -8,5 +8,8 @@ require("lua.laptops")
 require("lua.rules")
 require("lua.workspaces")
 require("lua.bindings")
+-- Keybinds added or changed in Réglages (HyprSettingsLatto).
+local user_binds = loadfile((os.getenv("HOME") or "") .. "/.config/hypr/lua/user_binds.lua")
+if user_binds then user_binds() end
 require("lua.startup")
 require("lua.titlebars")

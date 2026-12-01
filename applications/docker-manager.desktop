@@ -2,7 +2,9 @@
 Type=Application
 Name=Docker
 GenericName=Docker manager
+GenericName[fr]=Gestionnaire Docker
 Comment=Containers, compose stacks, images, volumes and networks: start, stop, remove, logs and live CPU / memory per container (lazydocker)
+Comment[fr]=Conteneurs, piles compose, images, volumes et réseaux : démarrer, arrêter, supprimer, journaux et CPU / mémoire en direct (lazydocker)
 Keywords=docker;container;compose;stack;volume;image;network;portainer;lazydocker;
 Icon=docker
 Exec=kitty --class lazydocker --title Docker sh -c "exec \\"\\$HOME/.config/quickshell/scripts/docker-tui.sh\\""

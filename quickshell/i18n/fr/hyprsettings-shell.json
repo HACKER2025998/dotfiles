@@ -1,0 +1,23 @@
+{
+ "Wi-Fi": "Wi-Fi",
+ "Bluetooth": "Bluetooth",
+ "Network": "Réseau",
+ "Sound": "Son",
+ "Display": "Écran",
+ "Battery": "Batterie",
+ "Sleep & Hibernation": "Veille et hibernation",
+ "Appearance": "Apparence",
+ "Windows & Animations": "Fenêtres et animations",
+ "Latto Bar": "Barre latto",
+ "Island & Notifications": "Île et notifications",
+ "Keyboard": "Clavier",
+ "Mouse & Touchpad": "Souris et pavé tactile",
+ "Keybinds": "Raccourcis",
+ "Language & Region": "Langue et région",
+ "Date & Time": "Date et heure",
+ "Default Apps": "Applications par défaut",
+ "System": "Système",
+ "Settings": "Réglages",
+ "Search  (Ctrl+F)": "Rechercher  (Ctrl+F)",
+ "This page could not be opened.": "Impossible d'ouvrir cette page."
+}

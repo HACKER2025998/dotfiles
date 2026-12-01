@@ -117,7 +117,7 @@ PanelWindow {
 
     function goWorkspace(ws) {
         // pypr scratchpads live on special:S-<name>: let pypr show them (SUPER + A = term).
-        if (ws.special && ws.raw.indexOf("S-") === 0) Quickshell.execDetached(["/usr/bin/pypr-client", "toggle", ws.raw.slice(2)])
+        if (ws.special && ws.raw.indexOf("S-") === 0) Quickshell.execDetached(["pypr-client", "toggle", ws.raw.slice(2)])
         else if (ws.special) Hyprland.dispatch('hl.dsp.workspace.toggle_special("' + ws.raw + '")')
         else if (ws.id !== activeWs) Hyprland.dispatch('hl.dsp.focus({ workspace = "' + ws.id + '" })')
         close()

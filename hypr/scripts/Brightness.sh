@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Script to manage the backlight of the computer
 
 iDIR="$HOME/.config/hypr/icons"

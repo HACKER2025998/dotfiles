@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Restart the Quickshell panels and the latto bar (Super+Alt+R).
 
 pkill -x quickshell

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Lock the screen with hyprlock, showing the current wallpaper behind it.
 # hyprlock reads ~/.cache/hyprlock-wallpaper.png; it is refreshed from the
 # wallpaper awww is displaying whenever that wallpaper changes (GIFs use their

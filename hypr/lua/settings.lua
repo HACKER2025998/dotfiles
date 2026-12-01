@@ -152,3 +152,7 @@ if active_chunk then active_chunk() end
 -- 4 fingers up = Overview (same as SUPER+SHIFT+A), 4 fingers down = close it.
 hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(hl.dsp.exec_cmd("qs ipc call overview open")) end })
 hl.gesture({ fingers = 4, direction = "down", action = function() hl.dispatch(hl.dsp.exec_cmd("qs ipc call overview close")) end })
+
+-- Options changed in Réglages (HyprSettingsLatto), applied last so they win.
+local user_settings = loadfile((os.getenv("HOME") or "") .. "/.config/hypr/lua/user_settings.lua")
+if user_settings then user_settings() end

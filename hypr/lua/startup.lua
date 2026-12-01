@@ -16,7 +16,7 @@ local commands = {
     "wl-paste --type text --watch cliphist store",
     "wl-paste --type image --watch cliphist store",
     "hypridle",
-    "/usr/bin/pypr",
+    "pypr",
     home .. "/.local/bin/latto start",
 }
 

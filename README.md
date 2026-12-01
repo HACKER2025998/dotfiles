@@ -1,6 +1,6 @@
 # Hyprland dotfiles
 
-A keyboard-first Hyprland desktop on Arch Linux, with a minimal black top bar
+A keyboard-first Hyprland desktop (Arch, Omarchy, Fedora, Debian, Ubuntu, NixOS), with a minimal black top bar
 and a dynamic island in the middle that shows what your coding agents (Claude
 Code, Codex) are doing right now. Every panel is written in
 [Quickshell](https://quickshell.org): app launcher, wallpaper picker, theme
@@ -15,6 +15,54 @@ labs (Cisco Packet Tracer, GNS3), a window "center with margin" toggle and a
 Starship prompt.
 
 ![Desktop: btop, Neovim and fastfetch in floating kitty windows](./screenshots/desktop.png)
+
+## Settings (`Super+Ctrl+S`)
+
+![Settings: sleep and hibernation](./screenshots/settings-sleep.png)
+
+One window for the whole desktop, like System Settings on macOS: no more editing
+Lua files by hand. Everything applies the moment you change it and survives a
+reboot. Open it with `Super+Ctrl+S`, the gear on the bar, or "Settings" in the
+app launcher.
+
+| | |
+|---|---|
+| ![Wi-Fi](./screenshots/settings-wifi.png) | ![Battery](./screenshots/settings-battery.png) |
+| **Wi-Fi**: join, forget, hidden networks; plus Bluetooth and Network (cable, VPN, airplane mode) | **Battery**: health, cycles, power profile, Lenovo charge protection, low-battery levels |
+| ![Appearance](./screenshots/settings-appearance.png) | ![Windows](./screenshots/settings-windows.png) |
+| **Appearance**: color themes with a preview, wallpapers, icons, cursor, dark mode | **Windows & Animations**: gaps, borders, rounding, opacity, blur, shadows, animation styles |
+| ![Latto bar](./screenshots/settings-bar.png) | ![Keybinds](./screenshots/settings-keybinds.png) |
+| **Latto Bar**: show, hide, reorder every item, left or right; clock format | **Keybinds**: every shortcut, searchable; change the keys, turn one off, add your own |
+| ![Keyboard](./screenshots/settings-keyboard.png) | ![Language](./screenshots/settings-language.png) |
+| **Keyboard**: all 600 xkb layouts and variants, repeat, Caps Lock options | **Language**: English or French for everything, switched live |
+
+The other pages: **Sound** (output and input devices, per-app volume), **Display**
+(brightness, night light and its warmth, projection layout and scale), **Sleep &
+Hibernation** (lock, screen off, sleep, hibernate delay, lid and power button),
+**Island & Notifications**, **Mouse & Touchpad**, **Date & Time**, **Default
+Apps** and **System** (hardware, updates, disks).
+
+How it stays out of your way:
+
+- Hyprland options go to `hypr/lua/user_settings.lua`, loaded last, so your own
+  config files are never rewritten. Delete that file (or press Reset) to go back.
+- Keybinds you add or turn off go to `hypr/lua/user_binds.lua`. Changing the keys
+  of an existing bind edits `bindings.lua` after a backup, and the old file comes
+  back if Hyprland reports an error.
+- System settings (sleep, lid, battery thresholds) are written to drop-in files
+  in `/etc`, with one password prompt.
+- It is its own Quickshell process: about 150 MB while the window is open,
+  nothing at all once you close it.
+
+### Languages
+
+Everything this setup draws (Settings, the bar, the island menus, the power
+menu, the recording and music windows, the desktop widgets) follows the system
+language: English, or French when `LANG` starts with `fr`. **Settings →
+Language & Region** switches between the two live, with a "Changing language…"
+screen like on a phone, and writes `~/.config/locale.conf` so your apps follow
+at the next login. French texts live in `quickshell/i18n/fr/*.json`: adding a
+language means adding a folder of translations.
 
 ## Screenshots
 
@@ -347,6 +395,7 @@ always up to date. The ones used most:
 | `Super+B`, `Super+C`, `Super+E`, `Super+O`, `Super+K` | Browser, VS Code, Dolphin, Obsidian, tiled terminal: jump to the open window or start one. Add `Ctrl` for a new window |
 | `Super+T` | Neovim in tmux |
 | `Super+Y` | Music downloader (yt-dlp) |
+| `Super+Ctrl+S` | Settings |
 | `Super+Alt+C` | Color picker |
 
 ### System
@@ -459,10 +508,10 @@ is backed up next to itself first.
 
 ## Installation
 
-For Arch Linux. The installer brings in the packages this desktop needs and
-nothing else: Hyprland, Quickshell, the Qt theming tools, the WhiteSur icons and
-Bibata cursor, fonts, the tools the keybinds call, and kitty, Neovim, tmux,
-yazi, cava and Starship. It installs yay first if you don't have it.
+One script for every common distribution. It finds out which Linux it runs on,
+installs what this desktop needs with the system's own package manager, builds
+from source what the system does not ship, backs up your configs, copies these,
+checks that Hyprland accepts the result, and offers to reboot.
 
 ```bash
 git clone https://github.com/HACKER2025998/dotfiles
@@ -472,25 +521,44 @@ cd dotfiles
 ./setup-agents.sh        # optional: Claude Code and Codex on the bar
 ```
 
+| System | How the packages come in |
+|---|---|
+| **Arch**, **Omarchy**, EndeavourOS, CachyOS, Manjaro | pacman and the AUR (yay is installed first if needed). On Omarchy, its Hyprland and shell configs are backed up, then replaced. |
+| **Fedora** (44, 45) | dnf, with the [sdegler/hyprland](https://copr.fedorainfracloud.org/coprs/sdegler/hyprland/) and [errornointernet/quickshell](https://copr.fedorainfracloud.org/coprs/errornointernet/quickshell/) COPRs. awww, pywal, pyprland, the WhiteSur icons, the Bibata cursor, the Nerd Font, yazi, Starship and lazydocker come from upstream. |
+| **Debian 13**, **Ubuntu 26.04** and derivatives (Mint, Pop!_OS) | apt for everything packaged. Hyprland 0.57 (Ubuntu only has 0.53, Debian none), Quickshell and awww are built from source by `lib/build-from-source.sh` into `/usr/local`: 15 to 40 minutes. |
+| **NixOS** | Nothing is installed behind your back: the script writes a module (`~/.config/hyprland-latto/latto.nix`) with every package and service, offers to add it to your `configuration.nix` and runs `nixos-rebuild switch`. |
+
+The package list for every distribution is one table, `lib/packages.sh`.
+
+**What has been tested (December 2026)**
+
+| System | Status |
+|---|---|
+| Arch / Omarchy | Daily driver: this is the machine the screenshots come from. |
+| Fedora 45 | Full `./install.sh --yes` run in a clean container: Hyprland 0.57.2, Quickshell, the tools, icons, fonts, configs and theme all installed. A few fixes (pip, awww, Starship) were made after that run and are being re-tested. Not yet tried on real hardware. |
+| Ubuntu 26.04 | Quickshell 0.3.2 and awww build from source in a clean container. The Hyprland 0.57.2 build is **not verified yet**. |
+| Debian 13 | Hyprland 0.57 **cannot be built**: Debian 13 has GCC 14 and Hyprland needs GCC 15. The installer says so and installs everything else; use Debian testing, Ubuntu 26.04 or Fedora instead. |
+| NixOS | Every package name checked against nixpkgs-unstable (Hyprland 0.57.2, Quickshell 0.3.2, awww). The generated module is **not verified** on a real NixOS install. |
+
 Before it copies anything, `install.sh` backs up every file it is about to
 replace to `~/.dotfiles-backups`. The first backup is kept as your original
-setup, so installing again never overwrites it. It also writes down which
-packages it installed that you did not already have.
+setup, so installing again never overwrites it. On Arch it also writes down
+which packages it installed that you did not already have.
 
 Two extras are off by default and offered during the install:
 
 - `--with-zsh` installs the `.zshrc` with oh-my-zsh, its autosuggestion and
   syntax highlighting plugins, zoxide and fzf
-- `--with-kde-portal` uses KDE file dialogs in every app (about 50 KDE packages)
+- `--with-kde-portal` uses KDE file dialogs in every app (about 50 KDE packages, Arch)
 
-After installing, log out and back in so Hyprland starts with the new
-environment (cursor, Qt theme, the bar).
+When it is done, log out, pick Hyprland on the login screen, and log in (the
+script offers to reboot).
 
 ### Make it yours
 
 - **Screen**: `hypr/lua/monitors.lua` uses the screen's preferred mode at scale
   1. `Super+Shift+P` sets up a second screen.
-- **Keyboard**: the layouts are in `hypr/lua/settings.lua`.
+- **Keyboard**: Settings → Keyboard (or `hypr/lua/settings.lua`).
 - **Wallpapers**: `~/Pictures/Wallpapers`.
 
 ### Going back

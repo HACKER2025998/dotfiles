@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # This is for polkits, it will start from top and will stop if the top is executed
 
 # Polkit possible paths files to check
@@ -9,6 +9,12 @@ polkit=(
   "/usr/libexec/polkit-gnome-authentication-agent-1"
   "/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1"
   "/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1"
+  "/usr/lib/x86_64-linux-gnu/polkit-gnome/polkit-gnome-authentication-agent-1"
+  "/usr/lib/aarch64-linux-gnu/polkit-gnome/polkit-gnome-authentication-agent-1"
+  "/usr/libexec/polkit-mate-authentication-agent-1"
+  "/usr/lib/mate-polkit/polkit-mate-authentication-agent-1"
+  "/run/current-system/sw/libexec/polkit-gnome-authentication-agent-1"
+  "$HOME/.nix-profile/libexec/polkit-gnome-authentication-agent-1"
 )
 
 executed=false # Flag to track if a file has been executed

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import "../../latto-island/components" as Latto
 import "../../latto-island/theme"
+import "../../i18n"
 
 PopupWindow {
     id: popup
@@ -12,7 +13,7 @@ PopupWindow {
     property bool audio: false
     property bool bluetooth: false
     property bool agents: false
-    property string title: "Actions"
+    property string title: Lang.tr("Actions")
     property var actions: []
     signal dismissed()
     anchor.window: hostWindow

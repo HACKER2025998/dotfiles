@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # /* ---- 💫 https://github.com/Fadilix 💫 ---- */  #
 # Kitty Themes Source https://github.com/dexpota/kitty-themes #
 

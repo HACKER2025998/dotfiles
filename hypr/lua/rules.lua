@@ -95,3 +95,5 @@ hl.window_rule({ name = "cascade-glass", match = { float = true, tag = "cascaded
 -- yt-dlp window (SUPER+Y, quickshell/ytdl): floating, centered, same frame as the panels.
 -- Comes after "float-square" so its rounded corners win.
 hl.window_rule({ name = "ytdl-app", match = { class = "^yt-dlp-gui$" }, float = true, center = true, size = "560 460", rounding = 20, border_size = 1, border_color = "rgba(ffffff1f)" })
+-- Réglages / HyprSettingsLatto (SUPER+CTRL+S, quickshell/hyprsettings): floating, centered, panel frame.
+hl.window_rule({ name = "hyprsettings-app", match = { class = "^hyprsettings-latto$" }, float = true, center = true, size = "1060 720", rounding = 20, border_size = 1, border_color = "rgba(ffffff1f)" })

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Bluetooth as Bluez
 import "../../latto-island/services"
 import "../../latto-island/theme"
+import "../../i18n"
 
 Item {
     id: root
@@ -42,9 +43,9 @@ Item {
         }
         BarButton {
             id: power
-            text: root.blocked ? "Blocked" : root.switching
-                ? (Bluetooth.adapter.state === Bluez.BluetoothAdapterState.Enabling ? "Turning on…" : "Turning off…")
-                : Bluetooth.enabled ? "On" : "Off"
+            text: root.blocked ? Lang.tr("Blocked") : root.switching
+                ? (Bluetooth.adapter.state === Bluez.BluetoothAdapterState.Enabling ? Lang.tr("Turning on…") : Lang.tr("Turning off…"))
+                : Bluetooth.enabled ? Lang.tr("On") : Lang.tr("Off")
             enabled: Bluetooth.available && !root.blocked && !root.switching
             icon: "bluetooth"
             active: Bluetooth.enabled
@@ -58,8 +59,8 @@ Item {
         anchors.topMargin: 8
         width: parent.width
         text: !Bluetooth.available ? "No Bluetooth adapter" : root.blocked ? "Bluetooth is blocked · check airplane mode / radio switch"
-            : root.switching ? "Changing adapter power…" : !Bluetooth.enabled ? "Bluetooth is off"
-            : Bluetooth.adapter.discovering ? "Looking for nearby devices…" : "Available devices"
+            : root.switching ? Lang.tr("Changing adapter power…") : !Bluetooth.enabled ? Lang.tr("Bluetooth is off")
+            : Bluetooth.adapter.discovering ? Lang.tr("Looking for nearby devices…") : Lang.tr("Available devices")
         wrapMode: Text.WordWrap
         color: root.blocked ? Theme.orange : Theme.textTertiary
         font.family: Theme.fontFamily
@@ -121,10 +122,10 @@ Item {
                 }
                 Text {
                     width: parent.width
-                    text: deviceRow.modelData.pairing ? "Pairing…"
+                    text: deviceRow.modelData.pairing ? Lang.tr("Pairing…")
                         : deviceRow.busy ? Bluez.BluetoothDeviceState.toString(deviceRow.modelData.state)
-                        : deviceRow.modelData.connected ? "Connected · click to disconnect" + (deviceRow.modelData.batteryAvailable ? " · " + Math.round(deviceRow.modelData.battery * 100) + "%" : "")
-                        : deviceRow.modelData.paired ? "Paired · click to connect" : "Click to pair"
+                        : deviceRow.modelData.connected ? Lang.tr("Connected · click to disconnect") + (deviceRow.modelData.batteryAvailable ? " · " + Math.round(deviceRow.modelData.battery * 100) + "%" : "")
+                        : deviceRow.modelData.paired ? Lang.tr("Paired · click to connect") : Lang.tr("Click to pair")
                     elide: Text.ElideRight
                     color: deviceRow.modelData.connected ? Theme.accent : Theme.textTertiary
                     font.family: Theme.fontFamily
@@ -150,7 +151,7 @@ Item {
         Text {
             anchors.centerIn: parent
             visible: devices.count === 0
-            text: "No devices found"
+            text: Lang.tr("No devices found")
             color: Theme.textTertiary
             font.family: Theme.fontFamily
             font.pixelSize: 11
