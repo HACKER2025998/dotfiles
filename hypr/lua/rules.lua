@@ -78,8 +78,9 @@ hl.window_rule({ name = "obsidian-opaque", match = { class = "^(md.obsidian.Obsi
 
 -- Network labs (Packet Tracer / GNS3): the main window stays tiled; device windows
 -- (Router0, PC0, CLI, Config...) and dialogs float centered so they don't squash the topology.
+-- GNS3 dialogs keep their own size: forcing one stretched the Qt layout and broke clicks (Server selection).
 hl.window_rule({ name = "pt-subwindows", match = { class = "(?i).*packet.?tracer.*", title = "negative:(?i)^(Cisco Packet Tracer.*|.*- Cisco Packet Tracer.*)$" }, float = true, center = true, size = "(monitor_w*0.55) (monitor_h*0.7)" })
-hl.window_rule({ name = "gns3-dialogs", match = { class = "(?i).*gns3.*", title = "negative:(?i).*GNS3.*" }, float = true, center = true, size = "(monitor_w*0.6) (monitor_h*0.7)" })
+hl.window_rule({ name = "gns3-dialogs", match = { class = "(?i).*gns3.*", title = "negative:(?i).*GNS3.*" }, float = true, center = true })
 
 -- GNOME / Windows look for floating windows (lab workspaces 5 & 6; SUPER + ALT + F elsewhere is rounded, see below):
 -- square corners and a thin border so overlapping windows stay distinct.

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=GNS3
+Comment=GNS3 network simulator
+TryExec=/usr/bin/gns3
+Exec=env QT_QPA_PLATFORM=xcb /usr/bin/gns3 %f
+Icon=gns3
+Terminal=false
+Categories=Education;
+MimeType=application/x-gns3;
+Keywords=simulator;network;netsim;

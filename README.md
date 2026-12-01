@@ -469,6 +469,12 @@ a thin border. Device windows (Router0, PC0, CLI, Config) and dialogs from
 Packet Tracer and GNS3 float centered on every workspace, so they never
 squash the topology.
 
+GNS3 starts under XWayland (`applications/gns3.desktop` sets
+`QT_QPA_PLATFORM=xcb`). On native Wayland, the "Server selection" dialog that
+opens when you drop a node on the topology ignores every click, because of
+Qt's drag-and-drop grab. Its dialogs also keep their own size: forcing one
+stretched the Qt layout.
+
 `Super+Alt+F` on a lab workspace tiles everything back. Once the workspace is
 empty again (all its windows closed or moved away), it goes back to floating
 by itself. To change which workspaces are labs, edit the first lines of

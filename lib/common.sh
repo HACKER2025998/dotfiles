@@ -20,6 +20,7 @@ CONFIG_FILES=(
   "applications/yt-dlp-gui.desktop:.local/share/applications/yt-dlp-gui.desktop"
   "applications/hyprsettings-latto.desktop:.local/share/applications/hyprsettings-latto.desktop"
   "applications/lecture-notes.desktop:.local/share/applications/lecture-notes.desktop"
+  "applications/gns3.desktop:.local/share/applications/gns3.desktop"
   "gtk/gtk-3.0/settings.ini:.config/gtk-3.0/settings.ini"
   "gtk/gtk-4.0/settings.ini:.config/gtk-4.0/settings.ini"
 )
@@ -54,6 +55,7 @@ MANAGED_PATHS+=(
   .local/share/applications/yt-dlp-gui.desktop
   .local/share/applications/hyprsettings-latto.desktop
   .local/share/applications/lecture-notes.desktop
+  .local/share/applications/gns3.desktop
   .config/gtk-3.0/settings.ini
   .config/gtk-4.0/settings.ini
   .local/share/icons/default           # cursor theme
