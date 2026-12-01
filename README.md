@@ -535,9 +535,9 @@ The package list for every distribution is one table, `lib/packages.sh`.
 | System | Status |
 |---|---|
 | Arch / Omarchy | Daily driver: this is the machine the screenshots come from. |
-| Fedora 45 | Full `./install.sh --yes` run in a clean container: Hyprland 0.57.2, Quickshell, the tools, icons, fonts, configs and theme all installed. A few fixes (pip, awww, Starship) were made after that run and are being re-tested. Not yet tried on real hardware. |
-| Ubuntu 26.04 | Quickshell 0.3.2 and awww build from source in a clean container. The Hyprland 0.57.2 build is **not verified yet**. |
-| Debian 13 | Hyprland 0.57 **cannot be built**: Debian 13 has GCC 14 and Hyprland needs GCC 15. The installer says so and installs everything else; use Debian testing, Ubuntu 26.04 or Fedora instead. |
+| Fedora 45 | Full `./install.sh --yes` run in a clean container: Hyprland 0.57.2, Quickshell, hypridle, hyprlock, hyprsunset, the tools, icons, fonts, configs and theme all installed. Fixes made after that run (pip, awww, Starship, the final check) are **not re-tested yet**. Not tried on real hardware. |
+| Ubuntu 26.04 | Quickshell 0.3.2 and awww build from source in a clean container, and so do all the hyprwm libraries. The final Hyprland 0.57.2 build is **not verified yet** (the last missing dependency, hyprland-protocols 0.8.0, was fixed after the test was stopped). |
+| Debian 13 | Quickshell 0.3.2 and awww build from source (with newer wayland-protocols and a private Rust toolchain, both done by the script). Hyprland 0.57 **cannot be built**: Debian 13 has GCC 14 and Hyprland needs GCC 15. The installer says so and installs everything else; use Debian testing, Ubuntu 26.04 or Fedora instead. |
 | NixOS | Every package name checked against nixpkgs-unstable (Hyprland 0.57.2, Quickshell 0.3.2, awww). The generated module is **not verified** on a real NixOS install. |
 
 Before it copies anything, `install.sh` backs up every file it is about to

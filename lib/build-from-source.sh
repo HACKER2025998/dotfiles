@@ -28,7 +28,7 @@ HYPR_STACK=(
   "hyprgraphics        https://github.com/hyprwm/hyprgraphics        v0.7.0 cmake"
   "hyprwire            https://github.com/hyprwm/hyprwire            v0.3.1 cmake"
   "aquamarine          https://github.com/hyprwm/aquamarine          v0.16.0 cmake"
-  "hyprland-protocols  https://github.com/hyprwm/hyprland-protocols  v0.7.0 meson"
+  "hyprland-protocols  https://github.com/hyprwm/hyprland-protocols  v0.8.0 meson"
   "Hyprland            https://github.com/hyprwm/Hyprland            v0.57.2 cmake"
   "hyprsunset          https://github.com/hyprwm/hyprsunset          v0.4.0 cmake"
   "hypridle            https://github.com/hyprwm/hypridle            v0.1.8 cmake"
