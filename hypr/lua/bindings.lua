@@ -249,7 +249,8 @@ hl.bind(
 )
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/Volume.sh --toggle-mic"), { locked = true, description = "Media: Mute microphone" })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/Volume.sh --toggle"), { locked = true, description = "Media: Mute" })
-hl.bind("XF86Sleep", hl.dsp.exec_cmd("systemctl suspend"), { locked = true, description = "Session: Suspend" })
+-- The sleep key is handled by logind (suspend, then hibernate); it leaves the power button to us.
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("qs ipc call power toggle"), { description = "Session: Power menu" })
 hl.bind("XF86RFKill", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/AirplaneMode.sh"), { locked = true, description = "System: Airplane mode" })
 -- XKB has separate Play and Pause keysyms; there is no AudioPlayPause keysym.
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/MediaCtrl.sh --pause"), { locked = true, description = "Media: Play / pause" })

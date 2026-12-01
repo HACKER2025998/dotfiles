@@ -167,7 +167,7 @@ same towards the previous workspace (down to workspace 1).
 
 Left to right: workspaces, keep-awake, screen recording, the agent chip (how many agent sessions
 are running), the island, then Claude, Codex, Gemini, notifications, Wi-Fi, Bluetooth,
-volume, battery and the clock.
+volume, battery, the clock and the power menu.
 
 ![Agent activity in the island](./screenshots/bar-island.png)
 
@@ -183,6 +183,45 @@ spinner for Claude, blue for Codex.
 - **Battery**: the iOS 27 "percentage on" battery. The number is cut out of a
   solid pill that fills with the charge; green while plugged in, red at 20% and
   below. Hover for the time left.
+
+### Power menu and hibernation
+
+![The power menu over the blurred screen](./screenshots/powermenu.png)
+
+Click the power icon at the far right of the bar, press the power button, or
+`Ctrl+Alt+P`. The screen blurs behind **Sleep**, **Hibernate**, **Restart**,
+**Shut down**, **Lock** and **Log out** (labels in French; keys `V` `H` `R` `E`
+`L` `D`, arrows and `Enter`, `Esc` cancels). Restart, shut down and log out ask
+for a second press.
+
+| When | What happens |
+|---|---|
+| 10 minutes idle | The screen locks |
+| 15 minutes idle | The machine suspends |
+| Lid closed, or the sleep key | The machine suspends (closing the lid does nothing while an external screen is connected) |
+| 1 hour asleep, on battery | It hibernates: the session is saved to disk and the machine turns off |
+| Battery at 5% | It hibernates |
+| Power button | Opens the menu; holding it still powers off |
+
+On mains power it stays suspended. After hibernating, turning the machine on
+brings the session back, locked, with every app where it was.
+
+**Set it up first**, once, otherwise hibernating can lose your session:
+
+```bash
+sudo ./setup-hibernate.sh   # then reboot
+```
+
+It creates a swap file as large as the RAM (`--swap N` for N GiB), adds the
+`resume` hook and parameters to the boot image, and writes the sleep, lid and
+battery rules to `/etc`. It needs systemd-boot with a unified kernel image,
+mkinitcpio, an ext4 root without disk encryption, and Secure Boot off. The
+previous boot image stays in the boot menu as a second entry, and edited files
+are saved in `/var/backups/hibernate-setup/`.
+
+Good to know: reboot after a kernel update before hibernating; network
+connections may drop across a hibernation; the memory is written to disk
+unencrypted.
 
 ### Screen recording (`Super+Alt+S`)
 
@@ -240,7 +279,7 @@ is closed. The launcher entry is `applications/yt-dlp-gui.desktop`.
 | Terminal | `kitty/`, `.zshrc`, `starship/` | kitty with vivid colors on black, zsh with oh-my-zsh, a Starship prompt |
 | Editors and tools | `nvim/`, `tmux/`, `yazi/`, `cava/` | LazyVim, tmux, the yazi file manager, the cava visualizer |
 | Look | `gtk/`, `qt6ct/` | WhiteSur-dark icons, Bibata Modern Ice cursor, GTK and Qt settings |
-| Lock and idle | `hypr/hyprlock.conf`, `hypr/hypridle.conf` | The lock screen shows your current wallpaper, slightly dimmed |
+| Lock and idle | `hypr/hyprlock.conf`, `hypr/hypridle.conf` | The lock screen shows your current wallpaper, slightly dimmed; locks at 10 minutes idle, suspends at 15 |
 | Agents | `setup-agents.sh` | Connects Claude Code and Codex to the bar |
 
 ## Keybinds
@@ -266,7 +305,7 @@ always up to date. The ones used most:
 | `Super+Shift+A` | Overview of every workspace and window: click to go, drag a window onto a workspace to move it, type to find an app |
 | `Super+Shift+D` | Show or hide the dock (it also tucks itself away when a window reaches it; push the pointer against the bottom edge to bring it back) |
 | `Super+F1` | Keybind cheat sheet |
-| `Ctrl+Alt+P` | Power menu |
+| `Ctrl+Alt+P`, power button, bar icon | Power menu: sleep, hibernate, restart, shut down |
 
 ### Windows
 

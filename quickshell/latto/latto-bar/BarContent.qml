@@ -351,6 +351,13 @@ Rectangle {
                 SystemClock { id: barTime; precision: SystemClock.Minutes }
 
             }
+            // Power menu (quickshell/PowerPanel.qml), always last on the right.
+            BarButton {
+                icon: "power"
+                tint: Theme.textSecondary
+                tooltip: "Veille, hibernation, redémarrage, extinction"
+                onClicked: root.launch(["qs", "-p", Quickshell.env("HOME") + "/.config/quickshell", "ipc", "call", "power", "toggle"])
+            }
 
         }
     }
