@@ -25,3 +25,9 @@ hl.on("hyprland.start", function()
         hl.exec_cmd(command)
     end
 end)
+
+-- A screen that appears (cable plugged in, projection mode, laptop panel back on)
+-- gets the current wallpaper.
+hl.on("monitor.added", function(monitor)
+    hl.exec_cmd(scripts .. "/WallpaperSync.sh '" .. monitor.name .. "'")
+end)

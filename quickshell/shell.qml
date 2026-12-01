@@ -141,6 +141,23 @@ ShellRoot {
         }
     }
 
+    // Left-edge twin: workspaces in use and their windows; qs ipc call wsedge toggle
+    Variants {
+        id: wsEdgePanels
+        model: Quickshell.screens
+        delegate: EdgeWsPanel {}
+    }
+    IpcHandler {
+        target: "wsedge"
+        function toggle(): void {
+            var focused = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+            for (var i = 0; i < wsEdgePanels.instances.length; i++) {
+                var p = wsEdgePanels.instances[i]
+                if (p.screen && p.screen.name === focused) p.toggle()
+            }
+        }
+    }
+
     AppLauncher {
         walForeground: root.walForeground
         walAccent: root.walColor5

@@ -34,7 +34,33 @@ end
 -- Windows / GNOME style: every window gets the same default size and they are
 -- spread in a cascade over the whole usable screen, so a piece of each stays
 -- visible (title bar + left edge). The active window ends on top, focused.
-local function cascade_windows(windows, top_address, workspace_id)
+-- Where the cascade last put each window ({x, y, w, h}). A window whose geometry
+-- no longer matches was moved or resized by hand: the cascade leaves it alone.
+local cascade_placed = {}
+
+local function remember_placement(address)
+	local w = hl.get_window("address:" .. address)
+	if w and w.at and w.size then
+		cascade_placed[address] = { x = w.at.x, y = w.at.y, w = w.size.x, h = w.size.y }
+	end
+end
+
+local function touched_by_hand(window)
+	local p = cascade_placed[window.address]
+	if not p or not window.at or not window.size then
+		return false -- never placed by the cascade (e.g. moved in): joins the pile
+	end
+	local tol = 4
+	return math.abs(window.at.x - p.x) > tol or math.abs(window.at.y - p.y) > tol
+		or math.abs(window.size.x - p.w) > tol or math.abs(window.size.y - p.h) > tol
+end
+
+-- big_alone: a lone window gets the big centred size (false when hand-placed
+-- windows are also on the workspace: the new one stays at the default size).
+local function cascade_windows(windows, top_address, workspace_id, big_alone)
+	if big_alone == nil then
+		big_alone = true
+	end
 	local monitor = hl.get_active_monitor()
 	if not monitor or not monitor.scale or monitor.scale <= 0 or #windows == 0 then
 		return
@@ -52,7 +78,7 @@ local function cascade_windows(windows, top_address, workspace_id)
 
 	local n = #windows
 	local w, h = math.floor(width * 0.62), math.floor(height * 0.68)
-	if n == 1 then
+	if n == 1 and big_alone then
 		w, h = math.floor(width * 0.8), math.floor(height * 0.85)
 	end
 	local step_x = n > 1 and (width - w) / (n - 1) or 0
@@ -88,9 +114,18 @@ local function cascade_windows(windows, top_address, workspace_id)
 		-- Same frame as SUPER + SHIFT + C (rule "cascade-glass" in rules.lua),
 		-- except on the lab workspaces, which keep square corners.
 		hl.dispatch(hl.dsp.window.tag({ window = target, tag = lab_workspaces[workspace_id] and "-cascaded" or "+cascaded" }))
+		cascade_placed[window.address] = { x = x, y = y, w = w, h = h }
 	end
 	hl.dispatch(hl.dsp.focus({ window = "address:" .. ordered[#ordered].address }))
+	-- Read back the real geometry once the apps have settled (some round their
+	-- size), so they are not later mistaken for hand-resized windows.
+	hl.timer(function()
+		for _, window in ipairs(ordered) do
+			remember_placement(window.address)
+		end
+	end, { timeout = 400, type = "oneshot" })
 end
+_G.cascade_placed = function() return cascade_placed end -- for testing
 
 local function toggle_allfloat()
 	local workspace = hl.get_active_workspace()
@@ -137,16 +172,22 @@ local function recascade_with(address, workspace_id)
 		if not active_ws or active_ws.id ~= workspace_id then
 			return -- opened silently on a workspace we are not looking at
 		end
-		local pile = {}
+		-- Windows moved/resized by hand keep their place; the untouched ones are
+		-- re-spread together with the new one (which always gets the default size).
+		local pile, kept = {}, 0
 		for _, w in ipairs(hl.get_workspace_windows(workspace_id)) do
 			if not popup_windows[w.address] and not w.pinned and not is_scratchpad(w) then
 				if not w.floating then
 					hl.dispatch(hl.dsp.window.float({ window = "address:" .. w.address, action = "enable" }))
 				end
-				table.insert(pile, w)
+				if w.address ~= address and w.floating and touched_by_hand(w) then
+					kept = kept + 1
+				else
+					table.insert(pile, w)
+				end
 			end
 		end
-		cascade_windows(pile, address, workspace_id)
+		cascade_windows(pile, address, workspace_id, kept == 0)
 	end, { timeout = 120, type = "oneshot" })
 end
 
@@ -186,6 +227,7 @@ end
 
 hl.on("window.destroy", function(window)
 	popup_windows[window.address] = nil
+	cascade_placed[window.address] = nil
 	reset_empty_labs()
 end)
 _G.cascade_state = function() return cascade_by_workspace end -- for testing

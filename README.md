@@ -153,6 +153,21 @@ to install it.
 The widgets are `quickshell/DesktopWidgets.qml`; change `=== 1` in it to show
 them on another workspace.
 
+### Workspaces from the left edge
+
+Push the pointer against the **left edge** of the screen: a panel lists the
+workspaces in use and their windows (icon, app, title), with the current
+workspace highlighted. It follows changes live. Click a window to jump to it, or
+a workspace number to go there; the dropdown terminal is listed too. Without the
+mouse: `qs ipc call wsedge toggle`. The panel is `quickshell/EdgeWsPanel.qml`.
+
+### Projection
+
+`Super+Shift+P` offers duplicate, extend, external screen only and laptop only.
+Every screen gets the bar, the dock and the wallpaper, including a screen that is
+plugged in later (`hypr/scripts/WallpaperSync.sh` gives it the current
+wallpaper).
+
 ### Move a window to another workspace with the mouse
 
 Hold `Super`, grab a window with the left button and push it against the
@@ -300,6 +315,7 @@ always up to date. The ones used most:
 | `Alt+Space` | Web search |
 | `Super+I` | System dashboard: IP, user, host, CPU, RAM, swap, disks, screens, battery |
 | Right screen edge | Live CPU, RAM and swap stats (push the pointer against the edge) |
+| Left screen edge | Workspaces in use and their windows; click to jump |
 | `Super+Shift+I` | Install or remove packages (pacman and AUR) |
 | `Super+Shift+P` | Projection: clone, extend, or external screen only |
 | `Super+Shift+A` | Overview of every workspace and window: click to go, drag a window onto a workspace to move it, type to find an app |
@@ -382,6 +398,9 @@ that open floating anyway keep their own size. Press `Super+Alt+F` again to
 tile everything back; new windows then open normally. A Hyprland config
 reload forgets which workspaces were in cascade mode (the labs are back to
 floating).
+
+A window you move or resize by hand stays where you put it: the next window
+opened there only re-spreads the others.
 
 ## Themes
 
