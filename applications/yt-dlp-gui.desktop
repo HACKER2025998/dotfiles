@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=yt-dlp
+GenericName=Music downloader
+Comment=Paste a YouTube link, pick MP3, M4A, Opus or FLAC, and save it to ~/Music
+Keywords=youtube;ytdl;download;music;mp3;audio;chanson;musique;telecharger;
+Icon=youtube-dl
+Exec=sh -c "exec \\"\\$HOME/.config/quickshell/scripts/ytdl.sh\\""
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupWMClass=yt-dlp-gui

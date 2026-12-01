@@ -90,3 +90,7 @@ hl.window_rule({ name = "centered-glass", match = { tag = "centered" }, rounding
 -- Windows spread by SUPER + ALT + F (and new ones joining the cascade): same frame.
 -- Comes after "float-square" so it wins over its square corners.
 hl.window_rule({ name = "cascade-glass", match = { float = true, tag = "cascaded" }, rounding = 20, border_size = 1, border_color = "rgba(ffffff1f)" })
+
+-- yt-dlp window (SUPER+Y, quickshell/ytdl): floating, centered, same frame as the panels.
+-- Comes after "float-square" so its rounded corners win.
+hl.window_rule({ name = "ytdl-app", match = { class = "^yt-dlp-gui$" }, float = true, center = true, size = "560 460", rounding = 20, border_size = 1, border_color = "rgba(ffffff1f)" })

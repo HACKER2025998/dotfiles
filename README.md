@@ -208,6 +208,26 @@ Right-click the button for "Open recordings folder".
 It needs `gpu-screen-recorder` (`sudo pacman -S gpu-screen-recorder`). The
 script is `hypr/scripts/ScreenRecord.sh`, the panel `quickshell/RecordPanel.qml`.
 
+### Music downloader (`Super+Y`)
+
+![The yt-dlp window: ready, downloading, done and error](./screenshots/ytdl.png)
+
+A small window around [yt-dlp](https://github.com/yt-dlp/yt-dlp). Open it with
+`Super+Y`, or type "yt-dlp" in the launcher (`Super+D`). It floats in the
+middle of the screen.
+
+- Paste a link (a YouTube link already in the clipboard is filled in), pick
+  **MP3**, **M4A**, **Opus** or **FLAC** (`Tab` switches), press `Enter`.
+- Progress with percentage, size, speed and time left, then the conversion.
+  **Cancel** stops it. A playlist link downloads the whole list.
+- Files go to `~/Music`, named after the video, with title, artist and cover
+  art (cover art in Opus and FLAC needs `python-mutagen`).
+- `Super+Q` closes it. During a download it carries on in the background and
+  sends a notification when it is done; `Super+Y` brings the window back.
+
+It is its own Quickshell instance (`quickshell/ytdl/`), so nothing runs once it
+is closed. The launcher entry is `applications/yt-dlp-gui.desktop`.
+
 ## What is included
 
 | Part | Where | What it does |
@@ -215,6 +235,7 @@ script is `hypr/scripts/ScreenRecord.sh`, the panel `quickshell/RecordPanel.qml`
 | Hyprland | `hypr/lua/` | Configuration in Lua: master layout, window rules, keybinds whose descriptions feed the cheat sheet |
 | Quickshell panels | `quickshell/` | Launcher with fuzzy search and frecency, wallpapers, themes, clipboard, emoji, web search, power menu, monitor layout, package installer, keybind cheat sheet, system dashboard (`Super+I`), workspace overview (`Super+Shift+A`), a macOS-style dock (`Super+Shift+D`), desktop widgets on workspace 1 (photo, weather, calendar, Docker) and live stats on the right edge |
 | Latto bar | `quickshell/latto/` | Top bar with the dynamic island: media, agent activity, notifications, stats, timers, clipboard, calendar, quick controls |
+| Music downloader | `quickshell/ytdl/` | A yt-dlp window (`Super+Y`): link, format, progress, saved to `~/Music` |
 | Theme system | `themes/` | Seven themes that recolor Quickshell, the bar, Dolphin and Qt apps (Kvantum, qt6ct) |
 | Terminal | `kitty/`, `.zshrc`, `starship/` | kitty with vivid colors on black, zsh with oh-my-zsh, a Starship prompt |
 | Editors and tools | `nvim/`, `tmux/`, `yazi/`, `cava/` | LazyVim, tmux, the yazi file manager, the cava visualizer |
@@ -270,6 +291,7 @@ always up to date. The ones used most:
 | `Super+Return` | Terminal |
 | `Super+B`, `Super+C`, `Super+E`, `Super+O`, `Super+K` | Browser, VS Code, Dolphin, Obsidian, tiled terminal: jump to the open window or start one. Add `Ctrl` for a new window |
 | `Super+T` | Neovim in tmux |
+| `Super+Y` | Music downloader (yt-dlp) |
 | `Super+Alt+C` | Color picker |
 
 ### System
