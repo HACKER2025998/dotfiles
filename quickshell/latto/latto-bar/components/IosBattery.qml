@@ -23,10 +23,21 @@ Item {
     readonly property color fillColor: plugged ? "#34c759" : pct <= 20 ? "#ff3b30" : fg
     readonly property color cutColor: Theme.bar
     property string timeInfo: ""
+    property bool active: false
+    signal clicked()
 
     visible: Battery.available
     implicitWidth: bodyWidth + cap.width + 3 + 14
     implicitHeight: 28
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.topMargin: 2
+        anchors.bottomMargin: 2
+        radius: 8
+        color: root.active ? Theme.surfaceRaised : pointer.containsMouse ? Theme.button : "transparent"
+        Behavior on color { ColorAnimation { duration: 120 } }
+    }
 
     Item {
         id: battery
@@ -126,13 +137,15 @@ Item {
         id: pointer
         anchors.fill: parent
         hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
         onEntered: if (!upower.running) upower.running = true
+        onClicked: root.clicked()
     }
 
     ToolTip {
         id: tip
         parent: root
-        visible: pointer.containsMouse
+        visible: pointer.containsMouse && !root.active
         text: Lang.trf("Battery %1% · ", root.pct) + Lang.tr(({ "Charging": "Charging", "Discharging": "On battery",
             "Full": "Charged", "Not charging": "Plugged in (charging paused)" })[Battery.status] || Battery.status)
             + (root.timeInfo ? "\n" + root.timeInfo : "")

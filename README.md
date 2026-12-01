@@ -245,7 +245,10 @@ spinner for Claude, blue for Codex.
   to open a new session in kitty (`claude`, `codex`, `gemini`).
 - **Battery**: the iOS 27 "percentage on" battery. The number is cut out of a
   solid pill that fills with the charge; green while plugged in, red at 20% and
-  below. Hover for the time left.
+  below. Hover for the time left. Click it for the battery popover: charge,
+  time left, current draw in watts, and the power mode (Power saver, Balanced,
+  Performance) in one click. It uses the power-profiles D-Bus API, so it works
+  with tlp-pd or power-profiles-daemon, without a password.
 
 ### Power menu and hibernation
 

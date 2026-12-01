@@ -132,5 +132,16 @@
  "service stopped": "service arrêté",
  "stopped": "éteints",
  "systemctl %1 failed (see journalctl -b)": "systemctl %1 a échoué (voir journalctl -b)",
- "yt-dlp stopped (code %1).": "yt-dlp s'est arrêté (code %1)."
+ "yt-dlp stopped (code %1).": "yt-dlp s'est arrêté (code %1).",
+ "Power saver": "Économie d'énergie",
+ "Balanced": "Équilibré",
+ "Performance": "Performance",
+ "Longer battery life, slower and cooler": "Batterie qui dure plus, PC plus lent et plus frais",
+ "Good speed with sensible power use": "Bonne vitesse, consommation raisonnable",
+ "Full speed, uses more battery and runs warmer": "Pleine vitesse, consomme plus et chauffe plus",
+ "Battery": "Batterie",
+ "Power mode": "Mode d'alimentation",
+ "Full in %1": "Pleine dans %1",
+ "held by %1": "imposé par %1",
+ "Battery settings": "Réglages de la batterie"
 }

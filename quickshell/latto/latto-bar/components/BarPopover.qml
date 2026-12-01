@@ -13,6 +13,7 @@ PopupWindow {
     property bool audio: false
     property bool bluetooth: false
     property bool agents: false
+    property bool battery: false
     property string title: Lang.tr("Actions")
     property var actions: []
     signal dismissed()
@@ -20,8 +21,8 @@ PopupWindow {
     readonly property point buttonPosition: anchorItem.mapToItem(hostWindow.contentItem, 0, anchorItem.height)
     anchor.rect.x: Math.max(8, Math.min(hostWindow.width - implicitWidth - 8, buttonPosition.x + anchorItem.width - implicitWidth))
     anchor.rect.y: buttonPosition.y + 8
-    implicitWidth: agents ? 430 : network || bluetooth ? 380 : audio ? 300 : 246
-    implicitHeight: agents ? Math.min(hostWindow.screen.height - 70, agentsLoader.item ? agentsLoader.item.implicitHeight + 28 : 178) : network || bluetooth ? Math.min(410, hostWindow.screen.height - 70) : audio ? audioLoader.item ? audioLoader.item.implicitHeight + 28 : 250 : menuColumn.implicitHeight + 24
+    implicitWidth: battery ? 330 : agents ? 430 : network || bluetooth ? 380 : audio ? 300 : 246
+    implicitHeight: battery ? (batteryLoader.item ? batteryLoader.item.implicitHeight + 28 : 260) : agents ? Math.min(hostWindow.screen.height - 70, agentsLoader.item ? agentsLoader.item.implicitHeight + 28 : 178) : network || bluetooth ? Math.min(410, hostWindow.screen.height - 70) : audio ? audioLoader.item ? audioLoader.item.implicitHeight + 28 : 250 : menuColumn.implicitHeight + 24
     color: "transparent"
     visible: true
     // PopupWindow's xdg-popup backend owns keyboard input, independently of
@@ -79,9 +80,16 @@ PopupWindow {
             active: popup.agents
             sourceComponent: Component { AgentsPanel {} }
         }
+        Loader {
+            id: batteryLoader
+            anchors.fill: parent
+            anchors.margins: 14
+            active: popup.battery
+            sourceComponent: Component { BatteryPanel { onDone: popup.dismissed() } }
+        }
         Column {
             id: menuColumn
-            visible: !popup.network && !popup.audio && !popup.bluetooth && !popup.agents
+            visible: !popup.network && !popup.audio && !popup.bluetooth && !popup.agents && !popup.battery
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top

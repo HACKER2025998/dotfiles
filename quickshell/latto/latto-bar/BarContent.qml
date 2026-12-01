@@ -104,6 +104,7 @@ Rectangle {
                 audio: root.popupKind === "audio"
                 bluetooth: root.popupKind === "bluetooth"
                 agents: root.popupKind === "agents"
+                battery: root.popupKind === "battery"
                 title: root.menuTitle
                 actions: root.menuActions
                 onDismissed: root.dismissPopup()
@@ -431,7 +432,10 @@ Rectangle {
         id: batteryItem
         // iOS 27 battery (Percentage On): number cut out of a solid pill.
         IosBattery {
+            id: batteryButton
             bodyHeight: 13
+            active: root.popupKind === "battery"
+            onClicked: root.showControl("battery", batteryButton)
         }
     }
 
