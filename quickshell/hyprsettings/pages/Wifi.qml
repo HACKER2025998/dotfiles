@@ -32,7 +32,7 @@ Page {
         })
     }
 
-    Component.onCompleted: { L.Network.watch(); loadDetails() }
+    Component.onCompleted: { L.Network.watch(); loadDetails(); hsLoadConfig(); hsRefresh() }
     Component.onDestruction: L.Network.unwatch()
     Connections {
         target: L.Network
@@ -75,6 +75,184 @@ Page {
         visible: L.Network.portal
         text: L.Network.portal ? Lang.tr("This network asks you to sign in from the browser.") : ""
         kind: "warn"
+    }
+
+    // --- Personal hotspot (bin/hotspot.sh) ------------------------------------
+    property var hs: ({})            // hotspot.sh status, parsed
+    property bool hsBusy: false
+    property string hsError: ""
+    property string hsQr: ""
+    property bool hsShowPw: false
+    readonly property string hsScript: Sh.appDir + "/bin/hotspot.sh"
+    readonly property bool hsOn: !!hs.active
+    readonly property var hsUplink: (hs.uplink || "").split("|")   // device, type, connection
+
+    function hsParse(out) {
+        const o = { clients: [] }
+        for (const l of out.split("\n")) {
+            const i = l.indexOf("=")
+            if (i <= 0) continue
+            const k = l.slice(0, i), v = l.slice(i + 1)
+            if (k === "client") { const p = v.split("|"); o.clients.push({ mac: p[0], signal: p[1], secs: parseInt(p[2]) || 0, ip: p[3] || "" }) }
+            else o[k] = v
+        }
+        return o
+    }
+    function hsRefresh() {
+        Sh.run([hsScript, "status"], out => {
+            if (!page) return
+            const wasOn = page.hsOn
+            page.hs = page.hsParse(out)
+            if (page.hsOn && !wasOn) page.hsLoadQr()
+        })
+    }
+    function hsLoadConfig() {
+        Sh.run([hsScript, "config"], out => {
+            if (!page) return
+            const o = page.hsParse(out)
+            hsName.text = o.ssid || ""
+            hsPass.text = o.pass || ""
+        })
+    }
+    function hsLoadQr() {
+        Sh.run([hsScript, "qr"], out => { if (page) page.hsQr = out.trim() !== "" ? "file://" + out.trim() + "?" + Date.now() : "" })
+    }
+    function hsStart(afterSetup) {
+        page.hsBusy = true
+        page.hsError = ""
+        Sh.run([hsScript, "start"], (out, code) => {
+            if (!page) return
+            if (code === 3 && !afterSetup) {
+                // First time with Wi-Fi connected: install the ap0 helper (password asked once).
+                Sh.run([page.hsScript, "setup"], (o2, c2) => {
+                    if (!page) return
+                    if (c2 === 0) page.hsStart(true)
+                    else { page.hsBusy = false; page.hsError = Lang.tr("Permission refused: the hotspot needs it once to run next to your Wi-Fi connection.") }
+                })
+                return
+            }
+            page.hsBusy = false
+            if (code !== 0) {
+                const msg = out.trim()
+                page.hsError = /channel|frequency|band|not supported|No suitable/i.test(msg) && page.hs.wificonn
+                    ? Lang.tr("The Wi-Fi card refused the hotspot on this channel. Connect to a 2.4 GHz network (or plug a cable) and try again.") + "\n" + msg
+                    : (msg || Lang.tr("Couldn't start the hotspot."))
+            } else {
+                page.hsLoadQr()
+            }
+            page.hsRefresh()
+        }, { HS_SSID: hsName.text, HS_PASS: hsPass.text })
+    }
+    function hsStop() {
+        page.hsBusy = true
+        Sh.run([hsScript, "stop"], () => { if (!page) return; page.hsBusy = false; page.hsQr = ""; page.hsRefresh() })
+    }
+    function hsNewPassword() {
+        const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        let s = ""
+        for (let i = 0; i < 12; i++) s += a[Math.floor(Math.random() * a.length)]
+        hsPass.text = s
+    }
+    function hsSource() {
+        const dev = hsUplink[0], type = hsUplink[1], name = hsUplink[2]
+        if (!dev) return Lang.tr("No internet right now: devices can join but won't get online.")
+        const f = parseInt(hs.freq) || 0
+        if (type === "wifi") return Lang.trf("Wi-Fi “%1”", name) + (f ? "  ·  " + (f > 4000 ? "5 GHz" : "2.4 GHz") + ", " + Lang.trf("channel %1", f > 4000 ? (f - 5000) / 5 : (f - 2407) / 5) : "")
+            + "  ·  " + Lang.tr("stays connected")
+        if (type === "ethernet") return Lang.trf("Cable (%1)", dev)
+        return dev + (name ? " (" + name + ")" : "")
+    }
+    function hsDuration(s) { return s >= 3600 ? Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min" : s >= 60 ? Math.floor(s / 60) + " min" : s + " s" }
+
+    Timer { interval: 3000; running: true; repeat: true; onTriggered: page.hsRefresh() }
+
+    Group {
+        title: Lang.tr("Personal hotspot")
+        SRow {
+            label: Lang.tr("Personal hotspot")
+            icon: "\u{F0003}"
+            iconColor: Theme.green
+            hint: page.hsBusy ? (page.hsOn ? Lang.tr("Stopping…") : Lang.tr("Starting…"))
+                : page.hsOn ? Lang.trf("“%1” is on", page.hs.ssid) + "  ·  " + (page.hs.clients.length === 1 ? Lang.tr("1 device") : Lang.trf("%1 devices", page.hs.clients.length))
+                : Lang.tr("Share this computer's internet (Wi-Fi or cable) with your phone or other devices.")
+            Toggle {
+                checked: page.hsOn
+                enabled: !page.hsBusy && (page.hsOn || (hsName.text !== "" && hsPass.text.length >= 8))
+                onToggled: v => v ? page.hsStart(false) : page.hsStop()
+            }
+        }
+        SRow {
+            label: Lang.tr("Internet source")
+            hint: page.hsSource()
+            icon: page.hsUplink[1] === "ethernet" ? "\u{F0200}" : page.hsUplink[1] === "wifi" ? "\u{F05A9}" : "\u{F05AA}"
+            iconColor: page.hsUplink[0] ? "#0a84ff" : "#636366"
+        }
+        SRow {
+            label: Lang.tr("Network name")
+            enabled: !page.hsOn && !page.hsBusy
+            Field { id: hsName; width: 240; placeholder: Lang.tr("Network name (SSID)") }
+        }
+        SRow {
+            label: Lang.tr("Password")
+            hint: hsPass.text.length < 8 ? Lang.tr("At least 8 characters.") : ""
+            enabled: !page.hsOn && !page.hsBusy
+            Row {
+                spacing: 8
+                Field { id: hsPass; width: 180; password: !page.hsShowPw; placeholder: Lang.tr("Password") }
+                Btn { icon: page.hsShowPw ? "\u{F0209}" : "\u{F0208}"; onClicked: page.hsShowPw = !page.hsShowPw }
+                Btn { icon: "\u{F0450}"; onClicked: page.hsNewPassword() }
+            }
+        }
+        Item {
+            visible: page.hsOn && page.hsQr !== ""
+            width: parent.width
+            height: visible ? 176 : 0
+            Rectangle {
+                id: qrBox
+                x: 52
+                anchors.verticalCenter: parent.verticalCenter
+                width: 152; height: 152; radius: 10
+                color: "white"
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    source: page.hsQr
+                    sourceSize: Qt.size(272, 272)
+                    smooth: false
+                    cache: false
+                }
+            }
+            Column {
+                anchors.left: qrBox.right
+                anchors.leftMargin: 18
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+                Text { text: Lang.tr("Scan with a phone camera to join."); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; font.weight: Font.DemiBold; wrapMode: Text.Wrap; width: parent.width }
+                Text {
+                    text: Lang.trf("Network “%1”", page.hs.ssid || "") + "\n" + (page.hs.band === "a" ? "5 GHz" : "2.4 GHz")
+                        + (page.hs.ip ? "  ·  " + Lang.trf("gateway %1", page.hs.ip.split("/")[0]) : "")
+                        + (page.hs.active === "ap0" ? "\n" + Lang.tr("Runs next to your Wi-Fi connection, on the same channel.") : "")
+                    color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: 12; wrapMode: Text.Wrap; width: parent.width
+                }
+            }
+        }
+        Repeater {
+            model: page.hsOn ? page.hs.clients : []
+            delegate: SRow {
+                required property var modelData
+                label: modelData.ip || modelData.mac
+                hint: (modelData.ip ? modelData.mac + "  ·  " : "") + Lang.trf("connected for %1", page.hsDuration(modelData.secs))
+                icon: "\u{F011C}"
+                iconColor: "#0a84ff"
+                Value { text: modelData.signal ? modelData.signal + " dBm" : "" }
+            }
+        }
+    }
+    Note {
+        text: page.hsError
+        kind: "error"
     }
 
     Group {

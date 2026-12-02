@@ -279,7 +279,8 @@ QtObject {
                 const sig = lines.find(line => line.startsWith("S:"));
                 root.wifiSignal = sig ? (parseInt(sig.slice(2)) || 0) : 0;
                 root.connections = lines.slice(2)
-                    .filter(line => line.length > 0 && !line.startsWith("S:"))
+                    // "Latto Hotspot" (Settings → Wi-Fi) is our own access point, not a way online.
+                    .filter(line => line.length > 0 && !line.startsWith("S:") && !line.startsWith("Latto Hotspot:"))
                     .map(line => {
                         const parts = line.split(":");
                         return { name: parts[0], type: parts[1] || "" };

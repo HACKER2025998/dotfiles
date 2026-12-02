@@ -30,7 +30,7 @@ Rectangle {
     property var menuActions: []
     // Bar items, placed by ~/.config/latto/bar.json (Settings → Latto Bar):
     // {"left": [...], "right": [...], "clockFormat": "HH:mm"}. Missing file = this default.
-    property var layoutLeft: ["workspaces", "caffeine", "record", "agents"]
+    property var layoutLeft: ["workspaces", "caffeine", "record", "hotspot", "agents"]
     property var layoutRight: ["claude", "codex", "gemini", "tray", "notifications", "network",
         "bluetooth", "audio", "battery", "clock", "power"]
     property string clockFormat: "HH:mm"
@@ -49,7 +49,7 @@ Rectangle {
         }
     }
     readonly property var barItems: ({
-        workspaces: workspacesItem, caffeine: caffeineItem, record: recordItem, agents: agentsItem,
+        workspaces: workspacesItem, caffeine: caffeineItem, record: recordItem, hotspot: hotspotItem, agents: agentsItem,
         claude: claudeItem, codex: codexItem, gemini: geminiItem, tray: trayBarItem, notifications: notificationsItem,
         network: networkItem, bluetooth: bluetoothItem, audio: audioItem, battery: batteryItem, clock: clockItem,
         power: powerItem, settings: settingsItem
@@ -262,6 +262,40 @@ Rectangle {
                     if (!recordCheck.running)
                         recordCheck.running = true;
                 }
+            }
+        }
+    }
+
+    Component {
+        id: hotspotItem
+        // Personal hotspot (Settings → Wi-Fi): iPhone-style green pill with a chain link while at
+        // least one device is connected to it, gone otherwise. Click = Settings → Wi-Fi.
+        BarButton {
+            id: hotspotButton
+            property int clients: 0
+            property bool barWanted: clients > 0
+            icon: "link"
+            text: clients > 1 ? String(clients) : ""
+            tint: "white"
+            implicitHeight: 22
+            implicitWidth: text !== "" ? 48 : 34
+            radius: 11
+            color: "#30d158"   // iPhone hotspot green, whatever the theme
+            tooltip: clients === 1 ? Lang.tr("Personal hotspot · 1 device connected")
+                : Lang.trf("Personal hotspot · %1 devices connected", clients)
+            onClicked: root.launch([Quickshell.env("HOME") + "/.config/quickshell/scripts/hyprsettings.sh", "wifi"])
+            // Stations on every interface in AP mode (ap0 next to the Wi-Fi, or the card itself).
+            Process {
+                id: hotspotCheck
+                command: ["sh", "-c", "for d in $(iw dev 2>/dev/null | awk '$1==\"Interface\"{i=$2} $1==\"type\" && $2==\"AP\"{print i}'); do iw dev \"$d\" station dump; done 2>/dev/null | grep -c '^Station'"]
+                stdout: StdioCollector { onStreamFinished: hotspotButton.clients = parseInt(this.text.trim().split("\n").pop()) || 0 }
+            }
+            Timer {
+                interval: 3000
+                repeat: true
+                running: true
+                triggeredOnStart: true
+                onTriggered: if (!hotspotCheck.running) hotspotCheck.running = true
             }
         }
     }

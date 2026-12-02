@@ -40,6 +40,7 @@ screenshot          ; grim slurp swappy     ; grim slurp swappy            ; gri
 clipboard           ; wl-clipboard cliphist ; wl-clipboard cliphist        ; wl-clipboard cliphist,-           ; wl-clipboard cliphist
 brightness          ; brightnessctl playerctl ; brightnessctl playerctl    ; brightnessctl playerctl           ; brightnessctl playerctl
 recorder            ; gpu-screen-recorder   ; gpu-screen-recorder,-        ; -                                 ; gpu-screen-recorder
+hotspot             ; iw dnsmasq qrencode   ; iw dnsmasq qrencode          ; iw dnsmasq-base qrencode          ; iw dnsmasq qrencode
 audio               ; pamixer libpulse wireplumber pavucontrol ; pamixer pulseaudio-libs wireplumber pavucontrol ; pamixer libpulse0 wireplumber pavucontrol ; pamixer wireplumber pavucontrol
 network             ; networkmanager network-manager-applet ; NetworkManager network-manager-applet nm-connection-editor ; network-manager network-manager-gnome ; networkmanagerapplet
 bluetooth           ; bluez bluez-utils blueman ; bluez bluez-tools blueman    ; bluez blueman                     ; blueman

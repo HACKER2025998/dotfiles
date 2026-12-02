@@ -87,7 +87,7 @@ PACKAGES_TOOLS=(
   kitty dolphin grim slurp swappy wl-clipboard cliphist brightnessctl playerctl gpu-screen-recorder
   pamixer libpulse wireplumber network-manager-applet bluez bluez-utils blueman
   pavucontrol nwg-look nwg-displays jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils
-  yt-dlp ffmpeg deno python-mutagen whisper-cpp ggml-vulkan
+  yt-dlp ffmpeg deno python-mutagen whisper-cpp ggml-vulkan iw dnsmasq qrencode
 )
 PACKAGES_APPS=(neovim tmux yazi cava git ripgrep fd unzip starship lsd go upower lazydocker)
 PACKAGES_ZSH=(zsh zoxide fzf lsd)

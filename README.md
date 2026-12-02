@@ -28,7 +28,7 @@ app launcher.
 | | |
 |---|---|
 | ![Wi-Fi](./screenshots/settings-wifi.png) | ![Battery](./screenshots/settings-battery.png) |
-| **Wi-Fi**: join, forget, hidden networks; plus Bluetooth and Network (cable, VPN, airplane mode) | **Battery**: health, cycles, power profile, Lenovo charge protection, low-battery levels |
+| **Wi-Fi**: join, forget, hidden networks, personal hotspot; plus Bluetooth and Network (cable, VPN, airplane mode) | **Battery**: health, cycles, power profile, Lenovo charge protection, low-battery levels |
 | ![Appearance](./screenshots/settings-appearance.png) | ![Windows](./screenshots/settings-windows.png) |
 | **Appearance**: color themes with a preview, wallpapers, icons, cursor, dark mode | **Windows & Animations**: gaps, borders, rounding, opacity, blur, shadows, animation styles |
 | ![Latto bar](./screenshots/settings-bar.png) | ![Keybinds](./screenshots/settings-keybinds.png) |
@@ -41,6 +41,28 @@ The other pages: **Sound** (output and input devices, per-app volume), **Display
 Hibernation** (lock, screen off, sleep, hibernate delay, lid and power button),
 **Island & Notifications**, **Mouse & Touchpad**, **Date & Time**, **Default
 Apps** and **System** (hardware, updates, disks).
+
+### Personal hotspot (Settings → Wi-Fi)
+
+Share this computer's internet with your phone, like the iPhone's Personal Hotspot: a switch,
+the network name and password, a QR code to scan with the phone, and the devices connected
+(IP, signal, for how long). While at least one device is connected, a green chain pill shows
+on the bar after the screen-recording button; it goes away when nobody is connected.
+
+- **Internet by cable (or none):** NetworkManager runs the access point on the Wi-Fi card.
+- **Internet by Wi-Fi:** the Wi-Fi stays connected and the access point runs next to it, on a
+  second, virtual interface (`ap0`) of the same card. Intel cards allow one client plus one
+  access point on the **same channel**, so the hotspot uses the channel of the network you are
+  on (5 GHz works on an Intel AX201). NetworkManager can't drive that second interface, so a
+  small root service does it, like `create_ap`: `latto-hotspot@<user>.service` runs
+  `/usr/local/lib/latto/hotspot-ap` (`hostapd` + its own `dnsmasq`, DHCP on `ap0` only, never
+  `/etc/dnsmasq.conf`), with NAT through the firewalld zone `nm-shared` and policy `latto-hotspot`.
+- The first time, one password prompt installs `hostapd`, that service, an NM rule leaving `ap0`
+  alone and a polkit rule letting you start and stop it without a password. After an update of
+  `hotspot-ap`, the next start reinstalls it the same way.
+- If you change Wi-Fi network (another channel), turn the hotspot off and on again.
+- Name and password: `~/.config/hyprsettings-latto/hotspot.json` (mode 600).
+  Script: `quickshell/hyprsettings/bin/hotspot.sh status|start|stop`.
 
 How it stays out of your way:
 
@@ -228,7 +250,8 @@ same towards the previous workspace (down to workspace 1).
 
 ![The whole bar](./screenshots/bar.png)
 
-Left to right: workspaces, keep-awake, screen recording, the agent chip (how many agent sessions
+Left to right: workspaces, keep-awake, screen recording, the hotspot pill (only while a device
+is connected to your [personal hotspot](#personal-hotspot-settings--wi-fi)), the agent chip (how many agent sessions
 are running), the island, then Claude, Codex, Gemini, notifications, Wi-Fi, Bluetooth,
 volume, battery, the clock and the power menu.
 

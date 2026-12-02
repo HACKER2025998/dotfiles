@@ -143,5 +143,8 @@
  "Power mode": "Mode d'alimentation",
  "Full in %1": "Pleine dans %1",
  "held by %1": "imposé par %1",
- "Battery settings": "Réglages de la batterie"
+ "Battery settings": "Réglages de la batterie",
+ "Personal hotspot · 1 device connected": "Point d’accès personnel · 1 appareil connecté",
+ "Personal hotspot · %1 devices connected": "Point d’accès personnel · %1 appareils connectés",
+ "Personal hotspot (only while a device is connected)": "Point d’accès personnel (seulement quand un appareil est connecté)"
 }

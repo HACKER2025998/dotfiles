@@ -1,0 +1,92 @@
+#!/bin/sh
+# Installed as /usr/local/lib/latto/hotspot-ap, run as root by latto-hotspot@<user>.service.
+#
+# Wi-Fi hotspot NEXT TO a connected Wi-Fi client: Intel cards allow 1 client + 1 access point on
+# one channel, but NetworkManager can't drive the second (virtual) interface (wpa_supplicant
+# turns it back into a client), so this runs it like create_ap does:
+#   ap0 (virtual AP interface, NM-unmanaged via conf.d/latto-hotspot.conf, own MAC)
+#   + hostapd (WPA2, on the client's channel) + dnsmasq (DHCP/DNS on ap0 only, its own config,
+#   never /etc/dnsmasq.conf) + firewalld zone nm-shared and policy latto-hotspot (NAT).
+# start <user>: name/password from ~<user>/.config/hyprsettings-latto/hotspot.json.
+# Errors are written to /run/latto-hotspot/error for the Settings app.
+AP=ap0
+RUN=/run/latto-hotspot
+NET=10.42.42
+
+fail() { echo "$*" > "$RUN/error"; echo "$*" >&2; cleanup; exit 1; }
+
+cleanup() {
+    [ -f "$RUN/hostapd.pid" ] && kill "$(cat "$RUN/hostapd.pid")" 2>/dev/null
+    [ -f "$RUN/dnsmasq.pid" ] && kill "$(cat "$RUN/dnsmasq.pid")" 2>/dev/null
+    firewall-cmd -q --zone=nm-shared --remove-interface="$AP" 2>/dev/null
+    ip link show "$AP" >/dev/null 2>&1 && iw dev "$AP" del
+    rm -f "$RUN/hostapd.pid" "$RUN/dnsmasq.pid" "$RUN/hostapd.conf" "$RUN/band"
+}
+
+case "$1" in
+start)
+    USER_NAME=$2
+    mkdir -p "$RUN"; chmod 755 "$RUN"; rm -f "$RUN/error"
+    HOME_DIR=$(getent passwd "$USER_NAME" | cut -d: -f6)
+    CONF="$HOME_DIR/.config/hyprsettings-latto/hotspot.json"
+    [ -f "$CONF" ] || fail "No hotspot settings found."
+    SSID=$(jq -r '.ssid // ""' "$CONF" | tr -d '\n'); PASS=$(jq -r '.password // ""' "$CONF" | tr -d '\n')
+    [ -n "$SSID" ] && [ ${#PASS} -ge 8 ] && [ ${#PASS} -le 63 ] || fail "Name empty or password not 8 to 63 characters."
+    cleanup
+    WIF=$(iw dev | awk '$1=="Interface" && $2!="'$AP'" {print $2; exit}')
+    [ -n "$WIF" ] || fail "No Wi-Fi interface."
+    FREQ=$(iw dev "$WIF" link | awk '/freq:/ {print int($2); exit}')
+    [ -n "$FREQ" ] || fail "The Wi-Fi isn't connected to a network."
+    if [ "$FREQ" -gt 4000 ]; then MODE=a; CH=$(( (FREQ - 5000) / 5 )); else MODE=g; CH=$(( (FREQ - 2407) / 5 )); fi
+
+    MAC=$(cat "/sys/class/net/$WIF/address")
+    FIRST=$(printf '%02x' $(( 0x${MAC%%:*} | 0x02 )))
+    [ "$FIRST:${MAC#*:}" = "$MAC" ] && FIRST=$(printf '%02x' $(( 0x${MAC%%:*} ^ 0x04 )))
+    iw dev "$WIF" interface add "$AP" type __ap addr "$FIRST:${MAC#*:}" || fail "Couldn't create the virtual interface $AP."
+
+    umask 077
+    {
+        echo "interface=$AP"; echo "driver=nl80211"; echo "ssid=$SSID"; echo "utf8_ssid=1"
+        echo "hw_mode=$MODE"; echo "channel=$CH"; echo "ieee80211n=1"; echo "wmm_enabled=1"
+        [ "$MODE" = a ] && echo "ieee80211ac=1"
+        echo "auth_algs=1"; echo "wpa=2"; echo "wpa_key_mgmt=WPA-PSK"; echo "rsn_pairwise=CCMP"
+        echo "wpa_passphrase=$PASS"; echo "ctrl_interface=$RUN/hostapd"
+    } > "$RUN/hostapd.conf"
+    umask 022
+    echo "$MODE $CH" > "$RUN/band"
+
+    ip addr flush dev "$AP"
+    ip addr add "$NET.1/24" dev "$AP"
+    # Foreground hostapd in the background (this build has no -f log option); it stays in the
+    # unit's cgroup, so stopping the unit kills it.
+    hostapd -P "$RUN/hostapd.pid" "$RUN/hostapd.conf" > "$RUN/hostapd.log" 2>&1 &
+    HPID=$!
+    i=0
+    while [ $i -lt 40 ]; do
+        grep -q "AP-ENABLED" "$RUN/hostapd.log" 2>/dev/null && break
+        kill -0 $HPID 2>/dev/null || break
+        sleep 0.25; i=$((i + 1))
+    done
+    if ! grep -q "AP-ENABLED" "$RUN/hostapd.log" 2>/dev/null; then
+        why=$(grep -vE "^Configuration file|^Using interface|^random:" "$RUN/hostapd.log" 2>/dev/null | tail -3 | tr '\n' ' ')
+        kill $HPID 2>/dev/null
+        fail "hostapd couldn't start the access point on channel $CH (${MODE}). $why"
+    fi
+
+    firewall-cmd -q --zone=nm-shared --add-interface="$AP" 2>/dev/null || firewall-cmd -q --zone=nm-shared --change-interface="$AP" 2>/dev/null
+    sysctl -q net.ipv4.ip_forward=1
+    dnsmasq --conf-file=/dev/null --interface="$AP" --bind-interfaces --except-interface=lo \
+        --listen-address="$NET.1" --dhcp-range="$NET.10,$NET.200,255.255.255.0,12h" \
+        --dhcp-option=option:router,"$NET.1" --dhcp-option=option:dns-server,"$NET.1" \
+        --dhcp-leasefile="$RUN/leases" --pid-file="$RUN/dnsmasq.pid" --dhcp-authoritative \
+        || fail "dnsmasq couldn't start (DHCP for the hotspot)."
+    chmod 644 "$RUN/leases" 2>/dev/null
+    exit 0
+    ;;
+stop)
+    cleanup
+    rm -f "$RUN/leases" "$RUN/hostapd.log"
+    exit 0
+    ;;
+*) echo "usage: hotspot-ap start <user> | stop" >&2; exit 2 ;;
+esac

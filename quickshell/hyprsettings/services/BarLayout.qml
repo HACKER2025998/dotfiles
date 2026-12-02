@@ -15,6 +15,7 @@ Singleton {
         { id: "workspaces", label: "Workspaces", icon: "\u{F056E}" },
         { id: "caffeine", label: "Keep awake (coffee)", icon: "\u{F0176}" },
         { id: "record", label: "Screen recording", icon: "\u{F044A}" },
+        { id: "hotspot", label: "Personal hotspot (only while a device is connected)", icon: "\u{F0337}" },
         { id: "agents", label: "Agent activity", icon: "\u{F06A9}" },
         { id: "claude", label: "Claude Code", icon: "\u{F0B79}" },
         { id: "codex", label: "Codex", icon: "\u{F0B79}" },
@@ -29,7 +30,7 @@ Singleton {
         { id: "settings", label: "Settings (this window)", icon: "\u{F0493}" },
         { id: "power", label: "Power menu", icon: "\u{F0425}" }
     ]
-    readonly property var defaultLeft: ["workspaces", "caffeine", "record", "agents"]
+    readonly property var defaultLeft: ["workspaces", "caffeine", "record", "hotspot", "agents"]
     readonly property var defaultRight: ["claude", "codex", "gemini", "tray", "notifications", "network",
         "bluetooth", "audio", "battery", "clock", "settings", "power"]
 
