@@ -18,6 +18,7 @@ local commands = {
     "hypridle",
     "pypr",
     home .. "/.local/bin/latto start",
+    scripts .. "/PowerMode.sh",
 }
 
 hl.on("hyprland.start", function()

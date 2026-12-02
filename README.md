@@ -39,8 +39,39 @@ app launcher.
 The other pages: **Sound** (output and input devices, per-app volume), **Display**
 (brightness, night light and its warmth, projection layout and scale), **Sleep &
 Hibernation** (lock, screen off, sleep, hibernate delay, lid and power button),
-**Island & Notifications**, **Mouse & Touchpad**, **Date & Time**, **Default
+**Energy** (see below), **Island & Notifications**, **Mouse & Touchpad**, **Date & Time**, **Default
 Apps** and **System** (hardware, updates, disks).
+
+### Energy: a real Low Power Mode (Settings → Energy)
+
+![Settings → Energy](./screenshots/settings-energy.png)
+
+The three power modes behave like on a Mac. Measured on an i7-1255U laptop with the same apps
+open (browser, Discord, Docker, a VMware VM): **23.4 W before, 8.8 W in power saver**.
+
+| | Performance | Balanced | Power saver |
+|---|---|---|---|
+| Turbo | on | on, only when needed | off |
+| Processor power cap | firmware | firmware on AC, 15/30 W on battery | 9/18 W |
+| CPU cores | all | all | efficiency cores only (P-cores stay asleep) |
+| Intel graphics clock | max | max | 700 MHz |
+| Wi-Fi, PCIe, audio, USB power saving | off | on | deepest |
+| Desktop | normal | normal | blur and shadows off, screen dimmed 20 % |
+
+- **Balanced adapts by itself**: energy policy `balance_performance` on AC, `balance_power`
+  on battery. It is the default on AC and on battery.
+- **Automatic**: at 20 % on battery power saver turns on with a notification; plugging the
+  charger brings your previous mode back.
+- Everything is adjustable on the page (levels, watts, cores, GPU clock, dimming).
+  Applying asks for the password once; the first Apply installs it.
+- How: `/etc/tlp.d/50-latto-power.conf` (TLP per-profile settings) and `latto-powerd.service`
+  (`/usr/local/lib/latto/latto-powerd`, config `/etc/latto/power.conf`), which adds what TLP
+  can't do: RAPL package power limits, `AllowedCPUs=` on `user.slice`/`system.slice`, iGPU
+  clock, auto switch. It follows the profile over D-Bus, so it also works with
+  power-profiles-daemon (without the TLP part). The desktop side is
+  `hypr/scripts/PowerMode.sh` (options in `~/.config/hyprsettings-latto/powermode.conf`).
+  Sources and installer: `quickshell/hyprsettings/bin/power/`, `bin/power-setup.sh`.
+- Stopping the service gives back the firmware limits and all cores.
 
 ### Personal hotspot (Settings → Wi-Fi)
 

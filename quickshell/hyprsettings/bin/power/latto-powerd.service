@@ -1,0 +1,15 @@
+[Unit]
+Description=Latto power companion (power caps, efficiency cores, low-battery saver)
+After=tlp-pd.service upower.service
+Wants=tlp-pd.service upower.service
+
+[Service]
+ExecStart=/usr/local/lib/latto/latto-powerd
+ExecStopPost=/usr/local/lib/latto/latto-powerd --reset
+TimeoutStopSec=10
+Restart=always
+RestartSec=3
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

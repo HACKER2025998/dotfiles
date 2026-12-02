@@ -1,0 +1,171 @@
+#!/bin/bash
+# latto-powerd - root companion of TLP for a macOS-like power behaviour.
+# Installed as /usr/local/lib/latto/latto-powerd, run by latto-powerd.service.
+#
+# Reacts to: power profile changes (tlp-pd), charger plugged/unplugged, battery level.
+#   performance : firmware power limits, all cores, EPP from TLP (performance)
+#   balanced    : on AC  -> firmware limits, EPP balance_performance
+#                 on bat -> package capped (BAL_BAT_PL1/PL2), EPP balance_power
+#   power-saver : package capped hard (SAV_PL1/PL2), user apps + services kept on the
+#                 efficiency cores (P-cores stay asleep), EPP power (TLP)
+#   At AUTO_SAVER_PCT % on battery it switches to power-saver once, and goes back to the
+#   previous profile when the charger is plugged in (like macOS Low Power Mode).
+# State for the desktop: /run/latto-power/state.json
+
+set -u
+CONF=/etc/latto/power.conf
+STATE=/run/latto-power
+AUTO_SAVER_PCT=20
+ECORES_ON_SAVER=1
+SAV_PL1_W=9
+SAV_PL2_W=18
+BAL_BAT_PL1_W=15
+BAL_BAT_PL2_W=30
+SAV_GPU_MHZ=700
+# shellcheck disable=SC1090
+[ -r "$CONF" ] && . "$CONF"
+
+mkdir -p "$STATE"
+ZONES=()
+for z in /sys/class/powercap/intel-rapl:0 /sys/class/powercap/intel-rapl-mmio:0; do
+    [ -w "$z/constraint_0_power_limit_uw" ] && ZONES+=("$z")
+done
+
+# Firmware limits, saved once per boot (before we ever lower them).
+for z in "${ZONES[@]}"; do
+    f="$STATE/$(basename "$z").default"
+    [ -s "$f" ] || echo "$(cat "$z/constraint_0_power_limit_uw") $(cat "$z/constraint_1_power_limit_uw")" > "$f"
+done
+
+# Efficiency cores = CPUs whose max frequency is below the highest one.
+ECORES=""
+maxf=0
+for c in /sys/devices/system/cpu/cpu[0-9]*/cpufreq/cpuinfo_max_freq; do
+    f=$(cat "$c"); [ "$f" -gt "$maxf" ] && maxf=$f
+done
+for c in /sys/devices/system/cpu/cpu[0-9]*; do
+    f=$(cat "$c/cpufreq/cpuinfo_max_freq" 2>/dev/null) || continue
+    [ "$f" -lt "$maxf" ] && ECORES+="${c##*cpu} "
+done
+ECORES=${ECORES% }
+
+log() { echo "$*"; }
+
+set_rapl() {  # $1 = pl1 W or "default", $2 = pl2 W
+    for z in "${ZONES[@]}"; do
+        local f="$STATE/$(basename "$z").default" d1 d2 w1 w2
+        read -r d1 d2 < "$f"
+        if [ "$1" = default ]; then w1=$d1; w2=$d2
+        else
+            w1=$(( $1 * 1000000 )); w2=$(( $2 * 1000000 ))
+            [ "$w1" -gt "$d1" ] && w1=$d1; [ "$w2" -gt "$d2" ] && w2=$d2
+        fi
+        [ "$(cat "$z/constraint_0_power_limit_uw")" = "$w1" ] || echo "$w1" > "$z/constraint_0_power_limit_uw"
+        [ "$(cat "$z/constraint_1_power_limit_uw")" = "$w2" ] || echo "$w2" > "$z/constraint_1_power_limit_uw"
+    done
+}
+
+set_epp() {
+    for e in /sys/devices/system/cpu/cpu[0-9]*/cpufreq/energy_performance_preference; do
+        [ "$(cat "$e")" = "$1" ] || echo "$1" > "$e" 2>/dev/null
+    done
+}
+
+# iGPU max/boost clock (MHz): power-saver caps it, other profiles get the hardware max.
+set_gpu() {  # $1 = MHz or "max"
+    for g in /sys/class/drm/card*/gt_RP0_freq_mhz; do
+        local d=${g%/*} f=$1
+        [ "$f" = max ] && f=$(cat "$g")
+        [ "$f" -lt "$(cat "$d/gt_min_freq_mhz")" ] && f=$(cat "$d/gt_min_freq_mhz")
+        for k in gt_boost_freq_mhz gt_max_freq_mhz; do
+            [ -w "$d/$k" ] && [ "$(cat "$d/$k")" != "$f" ] && echo "$f" > "$d/$k" 2>/dev/null
+        done
+    done
+}
+
+CUR_CPUS="unset"
+set_cpus() {  # $1 = cpu list, "" = all
+    [ "$CUR_CPUS" = "$1" ] && return
+    for s in user.slice system.slice; do
+        systemctl set-property --runtime "$s" AllowedCPUs="$1"
+    done
+    CUR_CPUS=$1
+}
+
+# Works with tlp-pd and power-profiles-daemon alike.
+PP=(org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile)
+get_profile() { busctl get-property "${PP[@]}" 2>/dev/null | sed -n 's/^s "\(.*\)"$/\1/p'; }
+set_profile() { busctl set-property "${PP[@]}" s "$1" 2>/dev/null; }
+
+on_ac() { cat /sys/class/power_supply/{AC,ADP}*/online 2>/dev/null | grep -q 1; }
+capacity() { cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -1; }
+
+apply() {
+    local prof ac=0 cap pl1 pl2 ecores=0
+    prof=$(get_profile); prof=${prof:-balanced}
+    on_ac && ac=1
+    cap=$(capacity); cap=${cap:-100}
+
+    # Low battery: switch to power-saver once per discharge.
+    if [ "$ac" = 0 ] && [ "$cap" -le "$AUTO_SAVER_PCT" ] && [ ! -e "$STATE/auto-done" ]; then
+        touch "$STATE/auto-done"
+        if [ "$prof" != power-saver ]; then
+            echo "$prof" > "$STATE/auto-prev"
+            log "battery $cap% -> power-saver (was $prof)"
+            set_profile power-saver && prof=power-saver
+        fi
+    fi
+    # Charger back: undo the automatic switch.
+    if [ "$ac" = 1 ]; then
+        if [ -s "$STATE/auto-prev" ] && [ "$prof" = power-saver ]; then
+            local prev; prev=$(cat "$STATE/auto-prev")
+            log "charger -> back to $prev"
+            set_profile "$prev" && prof=$prev
+        fi
+        rm -f "$STATE/auto-prev" "$STATE/auto-done"
+    fi
+
+    case "$prof" in
+        performance)
+            set_rapl default; set_gpu max; set_cpus ""; pl1=default ;;
+        power-saver)
+            set_rapl "$SAV_PL1_W" "$SAV_PL2_W"; set_gpu "$SAV_GPU_MHZ"; pl1=$SAV_PL1_W
+            if [ "$ECORES_ON_SAVER" = 1 ] && [ -n "$ECORES" ]; then set_cpus "$ECORES"; ecores=1; else set_cpus ""; fi ;;
+        *)
+            set_cpus ""; set_gpu max
+            if [ "$ac" = 1 ]; then set_rapl default; set_epp balance_performance; pl1=default
+            else set_rapl "$BAL_BAT_PL1_W" "$BAL_BAT_PL2_W"; set_epp balance_power; pl1=$BAL_BAT_PL1_W; fi ;;
+    esac
+
+    local auto=false; [ -s "$STATE/auto-prev" ] && auto=true
+    printf '{"profile":"%s","ac":%s,"capacity":%s,"auto":%s,"pl1":"%s","ecores":%s}\n' \
+        "$prof" "$([ "$ac" = 1 ] && echo true || echo false)" "$cap" "$auto" "$pl1" \
+        "$([ "$ecores" = 1 ] && echo true || echo false)" > "$STATE/state.json.tmp"
+    mv "$STATE/state.json.tmp" "$STATE/state.json"
+    chmod 644 "$STATE/state.json"
+}
+
+# --reset: give everything back (ExecStopPost of the service).
+if [ "${1:-}" = --reset ]; then
+    CUR_CPUS="unset"; set_cpus ""; set_rapl default; set_gpu max; exit 0
+fi
+
+log "e-cores: ${ECORES:-none}; rapl zones: ${ZONES[*]:-none}"
+apply
+
+exec 3< <(exec dbus-monitor --system \
+    "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='/org/freedesktop/UPower/PowerProfiles'" \
+    "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path_namespace='/org/freedesktop/UPower/devices'")
+
+while :; do
+    if read -t 60 -r line <&3; then
+        [[ $line == signal* ]] || continue
+        # Let TLP finish its own switch, swallow the burst of signals.
+        sleep 1.5
+        while read -t 0.5 -r line <&3; do :; done
+    else
+        rc=$?
+        [ "$rc" -gt 128 ] || { log "dbus-monitor exited"; exit 1; }
+    fi
+    apply
+done

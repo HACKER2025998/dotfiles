@@ -24,6 +24,7 @@ ShellRoot {
         { id: "sound", label: "Sound", icon: "\u{F057E}", color: "#ff375f", keys: "sound volume audio microphone speaker output input son volume audio micro haut-parleur sortie entrée" },
         { id: "display", label: "Display", icon: "\u{F0379}", color: "#5e5ce6", keys: "display screen brightness night light monitor resolution scale écran luminosité veilleuse moniteur résolution échelle" },
         { id: "battery", label: "Battery", icon: "\u{F0079}", color: "#30d158", keys: "battery energy profile performance power saver charge health batterie énergie profil performance économie charge santé" },
+        { id: "energy", label: "Energy", icon: "\u{F140B}", color: "#30d158", keys: "energy power saver low power mode balanced performance efficiency cores turbo watts énergie économie mode basse consommation équilibré performance cœurs turbo watts" },
         { id: "sleep", label: "Sleep & Hibernation", icon: "\u{F0904}", color: "#5e5ce6", keys: "sleep hibernate lock idle lid power button veille hibernation verrouillage inactivité capot bouton" },
         { sep: true },
         { id: "appearance", label: "Appearance", icon: "\u{F03D8}", color: "#ff9f0a", keys: "appearance theme wallpaper colors icons cursor font dark apparence thème fond d'écran couleurs icônes curseur police sombre" },
