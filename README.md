@@ -375,7 +375,7 @@ file. Open it with `Super+Shift+R`, or type "Lecture notes" in the launcher
    over it, then it shows again.
 4. **Stop** (the button, or `Super+Shift+R` again): a notification says the
    work is in progress. When the notes are written, another one gives the path:
-   `~/Documents/Notes/<name>.md`, with **Open** and **Show in folder**.
+   the folder `~/Documents/Notes/<name>/` (course sheet with explanations, prerequisites, complements and glossary; one-page summary sheet; quiz sheet with answers), with **Open** and **Show in folder**.
 
 How it works: [whisper.cpp](https://github.com/ggml-org/whisper.cpp) turns the
 audio into text **on your machine**, with the GPU through Vulkan when

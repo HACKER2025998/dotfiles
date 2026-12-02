@@ -571,14 +571,14 @@ ShellRoot {
                                 onAccepted: app.start()
                                 Keys.onEscapePressed: { app.message = ""; app.step = "agent"; focusTimer.restart() }
                             }
-                            Label { text: ".md"; color: theme.muted }
+                            Label { text: "/"; color: theme.muted }
                         }
                     }
 
                     Label {
                         Layout.fillWidth: true
                         elide: Text.ElideMiddle
-                        text: Lang.trf("Saved to %1", app.shortPath(app.outDir) + "/" + (nameInput.text.trim() || "…") + ".md")
+                        text: Lang.trf("Saved to %1", app.shortPath(app.outDir) + "/" + (nameInput.text.trim() || "…") + "/")
                         color: theme.muted; font.pixelSize: 11
                     }
                     Item { Layout.fillHeight: true }

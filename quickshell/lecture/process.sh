@@ -7,7 +7,7 @@
 # ({"agent", "name", "outdir"}), written by shell.qml when the recording stops.
 # Steps: Whisper (whisper.cpp, local) turns the audio into text, the chosen agent
 # (Claude Code, Gemini CLI or Codex CLI) turns the text into notes, the notes are
-# saved as <outdir>/<name>.md, then the audio and the text are deleted.
+# saved as <outdir>/<name>/ (course, summary and quiz sheets), then the audio and the text are deleted.
 # On failure everything is kept and the notification offers "Retry" (same command).
 set -u
 
@@ -91,23 +91,48 @@ cd "$job" || fail "Cannot enter $job."
 sed -i -e '1{/^```/d}' -e '${/^```$/d}' "$job/notes.md"
 [ "$(wc -w < "$job/notes.md")" -ge 5 ] || fail "$who returned empty notes."
 
-# 3. Save, never over an existing file.
+# 3. Save into a folder, never over an existing one:
+#    <outdir>/<name>/ with the course sheet, the summary sheet and the quiz sheet.
+. "$here/i18n/lang.sh"
 mkdir -p "$outdir" || fail "Cannot create $outdir."
 safe="$(printf '%s' "$name" | tr '/\n\r' '-  ' | sed 's/^[ .]*//; s/ *$//')"
 [ -n "$safe" ] || safe="Class $(date '+%F %Hh%M')"
-dest="$outdir/$safe.md"
+dest="$outdir/$safe"
 n=2
-while [ -e "$dest" ]; do dest="$outdir/$safe ($n).md"; n=$((n + 1)); done
-mv "$job/notes.md" "$dest" || fail "Cannot write $dest."
+while [ -e "$dest" ] || [ -e "$dest.md" ]; do dest="$outdir/$safe ($n)"; n=$((n + 1)); done
+mkdir -p "$job/out" || fail "Cannot write in $job."
+f_course="1 - $(t "Course sheet" "Fiche de cours").md"
+f_summary="2 - $(t "Summary sheet" "Fiche résumé").md"
+f_quiz="3 - $(t "Quiz sheet" "Fiche quiz").md"
+if grep -q '^<<<FILE course>>>[[:space:]]*$' "$job/notes.md"; then
+    awk -v d="$job/out" -v c="$f_course" -v s="$f_summary" -v q="$f_quiz" '
+        /^<<<FILE course>>>[ \t]*$/  { f = d "/" c; next }
+        /^<<<FILE summary>>>[ \t]*$/ { f = d "/" s; next }
+        /^<<<FILE quiz>>>[ \t]*$/    { f = d "/" q; next }
+        f { print > f }' "$job/notes.md"
+else
+    # The agent ignored the markers: keep everything as the course sheet.
+    cp "$job/notes.md" "$job/out/$f_course"
+fi
+for f in "$job"/out/*.md; do
+    # Drop code fences wrapped around a whole sheet, and blank edges.
+    body="$(sed -e '/./,$!d' "$f")"                 # $(...) also drops trailing newlines
+    case "$body" in '```'*) body="${body#*$'\n'}" ;; esac
+    body="$(printf '%s' "$body" | sed '${/^```[[:space:]]*$/d}')"
+    printf '%s\n' "$body" > "$f"
+done
+mv "$job/out" "$dest" || fail "Cannot write $dest."
+dest_file="$dest/$f_course"
+[ -f "$dest_file" ] || dest_file="$dest"
 
-# Only the .md stays: audio, transcript and logs go.
+# Only the sheets stay: audio, transcript and logs go.
 rm -rf "$job"
 
 shown="${dest/#$HOME/\~}"
 choice="$(timeout 3600 notify-send -a "$app" -i "$icon" -A "open=Open" -A "folder=Show in folder" \
     "Work finished" "Your file is available: $shown")"
 case "$choice" in
-    open) xdg-open "$dest" ;;
-    folder) xdg-open "$outdir" ;;
+    open) xdg-open "$dest_file" ;;
+    folder) xdg-open "$dest" ;;
 esac
 exit 0
