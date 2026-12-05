@@ -12,4 +12,4 @@ RestartSec=3
 Nice=10
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=graphical.target

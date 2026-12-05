@@ -16,7 +16,7 @@ install -Dm755 "$src/latto-powerd" /usr/local/lib/latto/latto-powerd
 install -Dm644 "$src/latto-powerd.service" /etc/systemd/system/latto-powerd.service
 systemctl daemon-reload
 command -v tlp >/dev/null && tlp start >/dev/null
-systemctl enable latto-powerd.service >/dev/null 2>&1
+systemctl reenable latto-powerd.service >/dev/null 2>&1
 systemctl kill -s KILL latto-powerd.service 2>/dev/null || true
 systemctl restart latto-powerd.service
 echo ok

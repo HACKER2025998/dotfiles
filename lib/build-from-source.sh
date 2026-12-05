@@ -9,7 +9,9 @@
 #
 # The versions are the ones this setup is tested with on Arch. Sources and build
 # trees go to ~/.cache/hyprland-latto-build (BUILD_DIR); it can be deleted afterwards.
-# Expect 15 to 40 minutes for Hyprland on a laptop.
+# Expect 15 to 40 minutes for Hyprland on a laptop. Kali rolling and Debian
+# testing package Hyprland 0.57 and Quickshell 0.3 themselves: install.sh then
+# uses apt and never calls this script for them (awww is still built there).
 set -euo pipefail
 
 BUILD_DIR=${BUILD_DIR:-$HOME/.cache/hyprland-latto-build}
@@ -60,7 +62,9 @@ APT_QUICKSHELL=(
   libpolkit-gobject-1-dev libpolkit-agent-1-dev libglib2.0-dev libwayland-dev wayland-protocols
   libxcb1-dev libegl-dev
 )
-APT_AWWW=(build-essential pkg-config git ca-certificates curl cargo rustc liblz4-dev libdav1d-dev)
+# awww-daemon generates its Wayland code from wayland.xml (libwayland-dev) and
+# wayland-protocols; Kali has neither by default.
+APT_AWWW=(build-essential pkg-config git ca-certificates curl cargo rustc liblz4-dev libdav1d-dev libwayland-dev wayland-protocols)
 
 say() { printf '         %s\n' "$*"; }
 
@@ -71,7 +75,7 @@ apt_install() {
   # Packages a release does not have are skipped instead of failing everything.
   local available=()
   for p in "${missing[@]}"; do
-    if apt-cache show "$p" >/dev/null 2>&1; then available+=("$p"); else say "not in this release, skipped: $p"; fi
+    if apt-cache policy "$p" 2>/dev/null | awk '/Candidate:/ {print $2; exit}' | grep -qv '^(none)$'; then available+=("$p"); else say "not in this release, skipped: $p"; fi
   done
   [ ${#available[@]} -eq 0 ] || $SUDO apt-get install -y --no-install-recommends "${available[@]}"
 }
@@ -111,14 +115,18 @@ build_meson_notests() {
 build_hyprland() {
   apt_install "${APT_HYPRLAND[@]}"
   # Hyprland 0.57 and hyprwire use C++23 library features that need GCC 15
-  # (Ubuntu 26.04 has it; Debian 13 stops at GCC 14).
-  apt_install g++-15 2>/dev/null || true
+  # (Ubuntu 26.04 and Kali rolling have 15 or 16; Debian 13 stops at GCC 14).
+  # The default g++ is used when it is new enough, else g++-15 if the release has it.
   local gxx=g++ v
-  command -v g++-15 >/dev/null && gxx=g++-15
-  v=$($gxx -dumpversion | cut -d. -f1)
+  v=$(g++ -dumpversion 2>/dev/null | cut -d. -f1)
+  if [ "${v:-0}" -lt 15 ]; then
+    apt_install g++-15 2>/dev/null || true
+    command -v g++-15 >/dev/null && gxx=g++-15
+    v=$($gxx -dumpversion | cut -d. -f1)
+  fi
   if [ "$v" -lt 15 ]; then
     say "GCC $v is too old to build Hyprland 0.57 (GCC 15 needed)."
-    say "On Debian 13, switch to Debian testing, or use Ubuntu 26.04+ / Fedora / Arch."
+    say "On Debian 13, switch to Debian testing, or use Kali rolling / Ubuntu 26.04+ / Fedora / Arch."
     exit 3
   fi
   export CXX=$gxx CC=${gxx/g++/gcc}
@@ -163,7 +171,7 @@ build_quickshell() {
 # private toolchain is fetched with rustup into ~/.cargo, used only for this build.
 ensure_rust() {
   local need=89 v
-  if command -v dnf >/dev/null; then $SUDO dnf install -y cargo rust lz4-devel libdav1d-devel git gcc pkgconf-pkg-config >/dev/null
+  if command -v dnf >/dev/null; then $SUDO dnf install -y cargo rust lz4-devel libdav1d-devel wayland-devel wayland-protocols-devel git gcc pkgconf-pkg-config >/dev/null
   else apt_install "${APT_AWWW[@]}"; fi
   v=$(rustc --version 2>/dev/null | grep -oE '^rustc 1\.[0-9]+' | cut -d. -f2)
   if [ -z "$v" ] || [ "$v" -lt "$need" ]; then

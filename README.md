@@ -1,6 +1,6 @@
 # Hyprland dotfiles
 
-A keyboard-first Hyprland desktop (Arch, Omarchy, Fedora, Debian, Ubuntu, NixOS), with a minimal black top bar
+A keyboard-first Hyprland desktop (Arch, Omarchy, Fedora, Debian, Ubuntu, Kali, NixOS), with a minimal black top bar
 and a dynamic island in the middle that shows what your coding agents (Claude
 Code, Codex) are doing right now. Every panel is written in
 [Quickshell](https://quickshell.org): app launcher, wallpaper picker, theme
@@ -637,6 +637,7 @@ cd dotfiles
 | **Arch**, **Omarchy**, EndeavourOS, CachyOS, Manjaro | pacman and the AUR (yay is installed first if needed). On Omarchy, its Hyprland and shell configs are backed up, then replaced. |
 | **Fedora** (44, 45) | dnf, with the [sdegler/hyprland](https://copr.fedorainfracloud.org/coprs/sdegler/hyprland/) and [errornointernet/quickshell](https://copr.fedorainfracloud.org/coprs/errornointernet/quickshell/) COPRs. awww, pywal, pyprland, the WhiteSur icons, the Bibata cursor, the Nerd Font, yazi, Starship and lazydocker come from upstream. |
 | **Debian 13**, **Ubuntu 26.04** and derivatives (Mint, Pop!_OS) | apt for everything packaged. Hyprland 0.57 (Ubuntu only has 0.53, Debian none), Quickshell and awww are built from source by `lib/build-from-source.sh` into `/usr/local`: 15 to 40 minutes. |
+| **Kali Linux** (rolling) | apt for almost everything, including Hyprland 0.57.2 and Quickshell 0.3.2, which Kali ships (it follows Debian testing): nothing big is compiled. Only awww is built with cargo (about 2 minutes). See [Kali Linux](#kali-linux) below. |
 | **NixOS** | Nothing is installed behind your back: the script writes a module (`~/.config/hyprland-latto/latto.nix`) with every package and service, offers to add it to your `configuration.nix` and runs `nixos-rebuild switch`. |
 
 The package list for every distribution is one table, `lib/packages.sh`.
@@ -649,6 +650,7 @@ The package list for every distribution is one table, `lib/packages.sh`.
 | Fedora 45 | Full `./install.sh --yes` run in a clean container: Hyprland 0.57.2, Quickshell, hypridle, hyprlock, hyprsunset, the tools, icons, fonts, configs and theme all installed. Fixes made after that run (pip, awww, Starship, the final check) are **not re-tested yet**. Not tried on real hardware. |
 | Ubuntu 26.04 | Quickshell 0.3.2 and awww build from source in a clean container, and so do all the hyprwm libraries. The final Hyprland 0.57.2 build is **not verified yet** (the last missing dependency, hyprland-protocols 0.8.0, was fixed after the test was stopped). |
 | Debian 13 | Quickshell 0.3.2 and awww build from source (with newer wayland-protocols and a private Rust toolchain, both done by the script). Hyprland 0.57 **cannot be built**: Debian 13 has GCC 14 and Hyprland needs GCC 15. The installer says so and installs everything else; use Debian testing, Ubuntu 26.04 or Fedora instead. |
+| Kali Linux rolling (2026.3) | Full `./install.sh --yes` run in a clean `kalilinux/kali-rolling` container: Hyprland 0.57.2, the portal, hypridle, hyprlock, hyprsunset, hyprpicker and Quickshell 0.3.2 from apt, awww built with cargo (after adding its missing Wayland build dependencies), pywal, pyprland, icons, cursor, fonts, yazi, lazydocker, configs and theme. Every program the desktop starts was found, and Kali's Hyprland says `config ok` for this config. Not tried on real hardware or in a real graphical session yet. |
 | NixOS | Every package name checked against nixpkgs-unstable (Hyprland 0.57.2, Quickshell 0.3.2, awww). The generated module is **not verified** on a real NixOS install. |
 
 Before it copies anything, `install.sh` backs up every file it is about to
@@ -664,6 +666,47 @@ Two extras are off by default and offered during the install:
 
 When it is done, log out, pick Hyprland on the login screen, and log in (the
 script offers to reboot).
+
+### Kali Linux
+
+Kali is detected from `/etc/os-release` (`ID=kali`) and handled like Debian,
+with one big difference: Kali rolling follows Debian testing, which already
+ships **Hyprland 0.57.2, xdg-desktop-portal-hyprland, hypridle, hyprlock,
+hyprsunset, hyprpicker and Quickshell 0.3.2**. The installer checks the
+version apt would install and, when it is new enough, installs those with apt
+instead of compiling them. The same check helps Debian testing/sid.
+
+```bash
+sudo apt update && sudo apt full-upgrade   # Kali is rolling: be up to date first
+sudo apt install -y git
+git clone https://github.com/HACKER2025998/dotfiles
+cd dotfiles
+./install.sh --dry-run
+./install.sh                               # as your normal user (kali), not root
+```
+
+- **Built from source**: only awww (the wallpaper daemon), with Kali's own
+  Rust and cargo, into `/usr/local/bin`. Everything else is a Kali package or
+  a release download (WhiteSur icons, Bibata cursor, JetBrainsMono Nerd Font,
+  yazi, lazydocker); pywal and pyprland come from pip (`--user`).
+- **Time**: 10 to 20 minutes on a normal connection, mostly downloads (about
+  670 MB of packages, 2.8 GB on disk, on a minimal Kali); the awww build takes 2 to 3 minutes.
+- **Log in**: Kali's login screen (LightDM) lists "Hyprland" after the
+  install. Pick it; Xfce stays available.
+- **Polkit agent**: Kali has no `polkit-gnome`, so `mate-polkit` is installed
+  (the startup script already looks for it).
+
+Known limits on Kali:
+
+- Not packaged, so left out: `gpu-screen-recorder` (screen recording button),
+  `whisper-cpp` (lecture notes transcription) and `deno`.
+- If a future Kali update ships an older Hyprland than 0.55, or drops it, the
+  installer falls back to the full source build (15 to 40 minutes, GCC 15+).
+  That fallback has not been run on Kali.
+- Kali's Xfce settings (panel, xfce4-notifyd) are left alone; they do not run
+  inside the Hyprland session.
+- Tested in a container only: a real Kali laptop (GPU drivers, Wi-Fi, the
+  hotspot, Bluetooth, battery modes) has not been tried yet.
 
 ### Make it yours
 

@@ -243,5 +243,6 @@
  "“Action” level": "Niveau « action »",
  "“Critical” level": "Niveau « critique »",
  "“Low” level (system)": "Niveau « faible » (système)",
- "“Protect battery” stops charging before 100 % (around 60–80 % depending on the Lenovo model): best if the laptop stays plugged in. Asks for your password.": "« Préserver la batterie » arrête la charge avant 100 % (vers 60–80 % selon le modèle Lenovo) : idéal si le PC reste branché. Mot de passe demandé."
+ "“Protect battery” stops charging before 100 % (around 60–80 % depending on the Lenovo model): best if the laptop stays plugged in. Asks for your password.": "« Préserver la batterie » arrête la charge avant 100 % (vers 60–80 % selon le modèle Lenovo) : idéal si le PC reste branché. Mot de passe demandé.",
+ "Lock or sleep": "Verrouiller ou mettre en veille"
 }

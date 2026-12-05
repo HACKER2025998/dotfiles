@@ -20,7 +20,7 @@ hyprsunset          ; hyprsunset            ; hyprsunset                   ; @hy
 hyprpicker          ; hyprpicker            ; hyprpicker                   ; @hyprland                         ; hyprpicker
 quickshell          ; quickshell            ; quickshell                   ; @quickshell                       ; quickshell
 awww                ; awww                  ; @awww                        ; @awww                             ; awww,swww
-polkit-agent        ; polkit-gnome          ; polkit-gnome,mate-polkit     ; polkit-gnome,policykit-1-gnome    ; polkit_gnome
+polkit-agent        ; polkit-gnome          ; polkit-gnome,mate-polkit     ; polkit-gnome,policykit-1-gnome,mate-polkit ; polkit_gnome
 python              ; python                ; python3 python3-pip          ; python3 python3-pip python3-venv  ; python3
 pywal               ; python-pywal          ; @pywal                       ; @pywal                            ; pywal
 pyprland            ; pyprland              ; @pyprland                    ; @pyprland                         ; pyprland
@@ -42,7 +42,7 @@ brightness          ; brightnessctl playerctl ; brightnessctl playerctl    ; bri
 recorder            ; gpu-screen-recorder   ; gpu-screen-recorder,-        ; -                                 ; gpu-screen-recorder
 hotspot             ; iw dnsmasq qrencode   ; iw dnsmasq qrencode          ; iw dnsmasq-base qrencode          ; iw dnsmasq qrencode
 audio               ; pamixer libpulse wireplumber pavucontrol ; pamixer pulseaudio-libs wireplumber pavucontrol ; pamixer libpulse0 wireplumber pavucontrol ; pamixer wireplumber pavucontrol
-network             ; networkmanager network-manager-applet ; NetworkManager network-manager-applet nm-connection-editor ; network-manager network-manager-gnome ; networkmanagerapplet
+network             ; networkmanager network-manager-applet ; NetworkManager network-manager-applet nm-connection-editor ; network-manager network-manager-gnome,network-manager-applet ; networkmanagerapplet
 bluetooth           ; bluez bluez-utils blueman ; bluez bluez-tools blueman    ; bluez blueman                     ; blueman
 tools               ; jq libnotify imagemagick libvips libqalculate lm_sensors curl pciutils upower ; jq libnotify ImageMagick vips-tools libqalculate lm_sensors curl pciutils upower ; jq libnotify-bin imagemagick libvips-tools qalc lm-sensors curl pciutils upower ; jq libnotify imagemagick vips libqalculate lm_sensors curl pciutils
 nwg                 ; nwg-look nwg-displays ; nwg-look,- nwg-displays,-    ; nwg-look,- nwg-displays,-         ; nwg-look nwg-displays

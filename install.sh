@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs this Hyprland setup: the packages it needs, then the configs.
 # Works on Arch / Omarchy / EndeavourOS / CachyOS, Fedora, Debian / Ubuntu / Mint
-# / Pop!_OS, and NixOS. Your current configs are backed up first; restore.sh puts
+# / Pop!_OS / Kali, and NixOS. Your current configs are backed up first; restore.sh puts
 # them back.
 #
 #   ./install.sh                 interactive install
@@ -244,7 +244,7 @@ install_zsh() {
 main() {
   [ "$EUID" -ne 0 ] || die "Run this as your normal user, not root. It asks for sudo when needed."
   detect_distro
-  [ "$DISTRO_FAMILY" != unknown ] || die "Unsupported system ($DISTRO_NAME). Supported: Arch/Omarchy, Fedora, Debian/Ubuntu, NixOS."
+  [ "$DISTRO_FAMILY" != unknown ] || die "Unsupported system ($DISTRO_NAME). Supported: Arch/Omarchy, Fedora, Debian/Ubuntu/Kali, NixOS."
   title "Hyprland dotfiles" "install"
   [ "$DRY_RUN" = 1 ] && { printf '\n'; warn "Dry run. Nothing will be changed."; }
   printf '\n'

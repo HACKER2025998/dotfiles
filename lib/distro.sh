@@ -5,6 +5,7 @@
 #   DISTRO_FAMILY  arch | fedora | debian | nixos
 #   DISTRO_NAME    pretty name from /etc/os-release
 #   IS_OMARCHY     1 on Omarchy (Arch with the Omarchy desktop)
+#   IS_KALI        1 on Kali Linux (Debian testing based: the debian family)
 
 detect_distro() {
   local id="" like="" pretty=""
@@ -15,12 +16,13 @@ detect_distro() {
     pretty=$(. /etc/os-release && echo "${PRETTY_NAME:-$ID}")
   fi
   DISTRO_NAME=${pretty:-unknown}
-  IS_OMARCHY=0
+  IS_OMARCHY=0 IS_KALI=0
+  [ "$id" = kali ] && IS_KALI=1
   case " $id $like " in
     *" nixos "*) DISTRO_FAMILY=nixos ;;
     *" arch "*|*" archlinux "*|*" endeavouros "*|*" manjaro "*|*" cachyos "*|*" garuda "*) DISTRO_FAMILY=arch ;;
     *" fedora "*|*" nobara "*|*" ultramarine "*) DISTRO_FAMILY=fedora ;;
-    *" debian "*|*" ubuntu "*|*" linuxmint "*|*" pop "*|*" elementary "*|*" zorin "*) DISTRO_FAMILY=debian ;;
+    *" debian "*|*" kali "*|*" ubuntu "*|*" linuxmint "*|*" pop "*|*" elementary "*|*" zorin "*) DISTRO_FAMILY=debian ;;
     *) DISTRO_FAMILY=unknown ;;
   esac
   [ -f /etc/NIXOS ] && DISTRO_FAMILY=nixos
@@ -45,7 +47,10 @@ pkg_available() {
   case $DISTRO_FAMILY in
     arch) pacman -Si "$1" >/dev/null 2>&1 || { command -v yay >/dev/null && yay -Si "$1" >/dev/null 2>&1; } ;;
     fedora) dnf -q repoquery --available "$1" 2>/dev/null | grep -q . ;;
-    debian) apt-cache show "$1" >/dev/null 2>&1 ;;
+    # apt-cache show also succeeds for names that are only referenced (Kali and
+    # Debian testing: policykit-1-gnome, network-manager-gnome); a real
+    # candidate is needed.
+    debian) apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2; exit}' | grep -qv '^(none)$' ;;
     *) return 1 ;;
   esac
 }
@@ -108,6 +113,16 @@ LOCAL_FONTS="$HOME/.local/share/fonts"
 
 has_cmd() { command -v "$1" >/dev/null 2>&1 || [ -x "$LOCAL_BIN/$1" ] || [ -x "/usr/local/bin/$1" ]; }
 
+# apt_candidate_at_least PKG VERSION: apt would install PKG at VERSION or newer.
+# Kali rolling and Debian testing/sid package Hyprland 0.57 and Quickshell 0.3,
+# so nothing has to be built there; Debian 13 and Ubuntu do not.
+apt_candidate_at_least() {
+  [ "$DISTRO_FAMILY" = debian ] || return 1
+  local v
+  v=$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2; exit}')
+  [ -n "$v" ] && [ "$v" != "(none)" ] && dpkg --compare-versions "$v" ge "$2"
+}
+
 github_latest() {  # github_latest owner/repo -> tag of the latest release
   curl -fsSL "https://api.github.com/repos/$1/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1
 }
@@ -115,6 +130,15 @@ github_latest() {  # github_latest owner/repo -> tag of the latest release
 install_extra_hyprland() {
   if has_cmd Hyprland && [ "$(Hyprland --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1 | cut -d. -f2)" -ge 55 ] 2>/dev/null; then
     ok "Hyprland $(Hyprland --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1) already installed"
+    return
+  fi
+  if apt_candidate_at_least hyprland 0.55; then
+    info "Hyprland 0.55+ is packaged here: installing it with apt, no build needed"
+    local p pkgs=()
+    for p in hyprland xdg-desktop-portal-hyprland hypridle hyprlock hyprsunset hyprpicker xwayland; do
+      pkg_available "$p" && pkgs+=("$p")
+    done
+    pkg_install "${pkgs[@]}"
     return
   fi
   warn "Hyprland 0.55 or newer is not packaged here: it is built from source (15 to 40 minutes)"
@@ -130,12 +154,18 @@ install_extra_hyprland() {
 
 install_extra_quickshell() {
   has_cmd qs && { ok "quickshell already installed"; return; }
+  if apt_candidate_at_least quickshell 0.3; then
+    info "Quickshell 0.3+ is packaged here: installing it with apt"
+    pkg_install quickshell
+    return
+  fi
   info "Quickshell is not packaged here: building it from source (about 5 minutes)"
   run bash "$DOTFILES_DIR/lib/build-from-source.sh" quickshell
 }
 
 install_extra_awww() {
   has_cmd awww && return
+  if pkg_available awww; then pkg_install awww; return; fi
   info "awww (wallpapers) is not packaged here: building it with cargo"
   run bash "$DOTFILES_DIR/lib/build-from-source.sh" awww
 }
