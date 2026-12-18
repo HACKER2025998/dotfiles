@@ -267,7 +267,9 @@ mouse: `qs ipc call wsedge toggle`. The panel is `quickshell/EdgeWsPanel.qml`.
 `Super+Shift+P` offers duplicate, extend, external screen only and laptop only.
 Every screen gets the bar, the dock and the wallpaper, including a screen that is
 plugged in later (`hypr/scripts/WallpaperSync.sh` gives it the current
-wallpaper).
+wallpaper). A screen extended to the left or above the laptop is moved so that
+no screen sits at negative coordinates, where XWayland apps (GNS3, Packet
+Tracer) take no clicks; what you see stays the same.
 
 ### Move a window to another workspace with the mouse
 
